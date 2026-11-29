@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.intentpay.data.local.TransactionEntity
 import com.intentpay.domain.models.Category
 import com.intentpay.ui.components.GroupedCard
+import com.intentpay.ui.components.displayMerchant
 import com.intentpay.ui.components.formatInr
 
 /** Raw source codes are internal; show how the payment was caught in plain words. */
@@ -136,7 +137,7 @@ fun PendingTransactionCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = transaction.merchant ?: "Unknown merchant",
+                        text = displayMerchant(transaction.merchant),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.onSurface
                     )

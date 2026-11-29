@@ -49,7 +49,7 @@ fun AnalyticsScreen(viewModel: AnalyticsViewModel) {
 
         item {
             Text(
-                text = monthLabel,
+                text = "Categorised spending, $monthLabel",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

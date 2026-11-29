@@ -41,6 +41,7 @@ import com.intentpay.ui.components.DetectedDot
 import com.intentpay.ui.components.GroupedCard
 import com.intentpay.ui.components.ListDivider
 import com.intentpay.ui.components.ScreenTitle
+import com.intentpay.ui.components.displayMerchant
 import com.intentpay.ui.components.formatInr
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -257,14 +258,14 @@ fun TransactionRow(tx: TransactionEntity) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        InitialAvatar(initial = (tx.merchant ?: "U").take(1).uppercase())
+        InitialAvatar(initial = displayMerchant(tx.merchant).take(1).uppercase())
 
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = tx.merchant ?: "Unknown",
+                    text = displayMerchant(tx.merchant),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurface,
                     maxLines = 1,

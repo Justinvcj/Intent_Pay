@@ -176,7 +176,7 @@ fun ManualPaymentScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Category.values().forEach { cat ->
+                Category.values().filter { it != Category.UNCATEGORIZED }.forEach { cat ->
                     FilterChip(
                         selected = selectedCategory == cat,
                         onClick = { selectedCategory = cat },

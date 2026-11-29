@@ -162,7 +162,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Sms,
                     label = "SMS access",
-                    value = if (permissionState.sms) "Enabled" else "Off",
+                    value = if (permissionState.sms) "On" else "Off",
                     trailing = { SettingsChevron() },
                     onClick = { smsLauncher.launch(PermissionHelper.runtimePermissions()) }
                 )
@@ -170,7 +170,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Notifications,
                     label = "Notification access",
-                    value = if (permissionState.notificationListener) "Enabled" else "Off",
+                    value = if (permissionState.notificationListener) "On" else "Off",
                     trailing = { SettingsChevron() },
                     onClick = { context.startActivity(PermissionHelper.notificationListenerIntent()) }
                 )
@@ -178,7 +178,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Rounded.AccessibilityNew,
                     label = "Accessibility",
-                    value = if (permissionState.accessibility) "Enabled" else "Off",
+                    value = if (permissionState.accessibility) "On" else "Off",
                     trailing = { SettingsChevron() },
                     onClick = { context.startActivity(PermissionHelper.accessibilityIntent()) }
                 )
@@ -301,7 +301,7 @@ fun SettingsRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -349,7 +349,7 @@ fun SettingsSwitchRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.width(8.dp))
         Column(
@@ -396,7 +396,7 @@ private fun SettingsTextFieldRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.width(8.dp))
         Text(

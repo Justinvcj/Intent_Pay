@@ -21,13 +21,13 @@ object SmsParser {
 
         // 12-digit UPI reference ID
         val upiRefRegex = Regex("(?i)upi(?:/|\\\\w+|\\\\s)+(?:ref|txn).{0,5}(\\d{12})")
-        val upiMatch = upiRefRegex.find(lowerMsg) ?: Regex("(?i)upi ref no\\s*(\\d{12})").find(lowerMsg)
+        val upiMatch = upiRefRegex.find(lowerMsg) ?: Regex("(?i)upi\\s+ref(?:\\s+no)?[.:\\s-]*(\\d{12})").find(lowerMsg)
         val upiRef = upiMatch?.groupValues?.get(1)
 
         // Extrapolate merchant
         var merchant: String? = null
         // Case-insensitive on the original body; lazy capture stops at a following keyword, sentence punctuation or end of line.
-        val toMatch = Regex("(?im)\\bto\\s+([A-Za-z0-9@.&'\\- ]{1,64}?)(?=\\s+(?:on|at|for|via|through|using|ref)\\b|[.,;](?:\\s|$)|\\s*$)").find(messageBody)
+        val toMatch = Regex("(?im)\\bto\\s+([A-Za-z0-9@.&'\\- ]{1,64}?)(?=\\s+(?:on|at|for|via|through|using|ref)\\b|\\s+\\(|[.,;](?:\\s|$)|\\s*$)").find(messageBody)
         if (toMatch != null) {
             merchant = toMatch.groupValues[1]
         } else {
@@ -36,7 +36,10 @@ object SmsParser {
                 merchant = paidMatch.groupValues[1]
             }
         }
-        merchant = merchant?.trim()?.trimEnd('.', ',', '-', ';', ' ')?.takeIf { it.isNotEmpty() }
+        merchant = merchant?.trim()
+            ?.replace(Regex("(?i)^vpa\\s+"), "") // banks write "to VPA name@bank"
+            ?.trimEnd('.', ',', '-', ';', ' ')
+            ?.takeIf { it.isNotEmpty() }
 
         return ParsedSms(amount, merchant, upiRef, isIncome)
     }

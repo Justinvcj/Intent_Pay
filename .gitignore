@@ -19,3 +19,8 @@ Thumbs.db
 
 # Claude Code worktrees (ephemeral)
 .claude/
+
+# Local tooling and personal data - never commit
+node_modules/
+*.xlsx
+*.xls

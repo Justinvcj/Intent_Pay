@@ -10,23 +10,23 @@
 [![Room DB](https://img.shields.io/badge/Room_DB-SQLite-003B57?logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
 [![Android SDK](https://img.shields.io/badge/Android_SDK-API_24+-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 
-[Report Bug](https://github.com/Justinvcj/Intent_Pay/issues) Â· [Request Feature](https://github.com/Justinvcj/Intent_Pay/issues)
+[Report Bug](https://github.com/Justinvcj/Intent_Pay/issues) · [Request Feature](https://github.com/Justinvcj/Intent_Pay/issues)
 
 </div>
 
 ---
 
 ```
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚ Incoming Bank    â”‚ â”€â”€â”€â–º â”‚ Android Broadcast      â”‚ â”€â”€â”€â–º â”‚ Local Deterministic   â”‚
-â”‚ SMS Notification â”‚      â”‚ Receiver (Zero Cloud)  â”‚      â”‚ Regex Parsing Engine  â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                                                                      â”‚
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”                  â–¼
-â”‚ Jetpack Compose  â”‚ â—„â”€â”€â”€ â”‚ Room SQLite Database   â”‚ â—„â”€â”€â”€ â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚ Compose UI         â”‚      â”‚ & Budget Table Entity  â”‚      â”‚ High-Value Reflection â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â”‚ Behavioral Friction UIâ”‚
-                                                          â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+┌──────────────────┐      ┌────────────────────────┐      ┌───────────────────────┐
+│ Incoming Bank    │ ───► │ Android Broadcast      │ ───► │ Local Deterministic   │
+│ SMS Notification │      │ Receiver (Zero Cloud)  │      │ Regex Parsing Engine  │
+└──────────────────┘      └────────────────────────┘      └───────────┬───────────┘
+                                                                      │
+┌──────────────────┐      ┌────────────────────────┐                  ▼
+│ Jetpack Compose  │ ◄─── │ Room SQLite Database   │ ◄─── ┌───────────────────────┐
+│ Compose UI      │      │ & Budget Table Entity  │      │ High-Value Reflection │
+└──────────────────┘      └────────────────────────┘      │ Behavioral Friction UI│
+                                                          └───────────────────────┘
 ```
 
 > Existing personal budget apps rely on delayed cloud bank syncing and passive tracking, failing to intervene at the critical moment of purchase.
@@ -36,12 +36,12 @@
 
 ## Features
 
-- **100% Offline Privacy** â€” Stores and processes all financial transaction data on device without cloud telemetry or external network calls.
-- **Zero-Latency SMS Interception** â€” Listens for incoming banking SMS notifications instantly using native Android `BroadcastReceivers` (`SmsReceiver.kt`).
-- **Deterministic Expense Classifier** â€” Extracts transaction amounts, merchant names, and categories with local regex rules (`KeywordRuleMatcher.kt`).
-- **Behavioral Reflection Overlay** â€” Displays an immediate friction modal (`ReflectionActivity.kt`) on high-value purchases to prevent impulse spending.
+- **100% Offline Privacy** — Stores and processes all financial transaction data on device without cloud telemetry or external network calls.
+- **Zero-Latency SMS Interception** — Listens for incoming banking SMS notifications instantly using native Android `BroadcastReceivers` (`SmsReceiver.kt`).
+- **Deterministic Expense Classifier** — Extracts transaction amounts, merchant names, and categories with local regex rules (`KeywordRuleMatcher.kt`).
+- **Behavioral Reflection Overlay** — Displays an immediate friction modal (`ReflectionActivity.kt`) on high-value purchases to prevent impulse spending.
 - **Dark-first Compose UI** — One neutral ramp plus a single sage accent, flat grouped surfaces and the Apple type scale (`ui/theme`, `ui/components/AppComponents.kt`). A small sage dot marks every payment the app caught on its own.
-- **Google Sheets & CSV Export** â€” Supports periodic background synchronization and manual spreadsheet export via Android WorkManager.
+- **Google Sheets & CSV Export** — Supports periodic background synchronization and manual spreadsheet export via Android WorkManager.
 
 ---
 

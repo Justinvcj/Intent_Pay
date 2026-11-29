@@ -19,9 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.intentpay.R
 import kotlinx.coroutines.delay
@@ -55,13 +54,13 @@ fun AnimatedSplashScreen(onAnimationFinished: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.intent_pay_logo),
-            contentDescription = "Intent Pay",
+            painter = painterResource(id = R.drawable.intentpay_logo),
+            contentDescription = "IntentPay",
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .size(160.dp)
                 .scale(scale)
                 .alpha(alpha)
-                .clip(RoundedCornerShape(32.dp))
         )
     }
 }

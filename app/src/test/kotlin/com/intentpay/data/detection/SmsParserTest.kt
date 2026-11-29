@@ -19,6 +19,15 @@ class SmsParserTest {
     }
 
     @Test
+    fun vpaMerchantFollowedByParenthesisIsCaptured() {
+        val r = SmsParser.parseUpiMessage(
+            "Rs.18500.00 debited from A/c XX1234 on 29-11-26 to VPA croma@ybl (UPI Ref 123456789012)"
+        )!!
+        assertEquals("croma@ybl", r.merchant)
+        assertEquals("123456789012", r.upiRef)
+    }
+
+    @Test
     fun creditMessageIsIncome() {
         val r = SmsParser.parseUpiMessage("Rs.250 credited to your A/c XX1234")!!
         assertEquals(250.0, r.amount, 0.001)

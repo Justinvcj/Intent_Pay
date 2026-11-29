@@ -3,7 +3,7 @@
 > **Version:** 2.0 — Full Vision Blueprint  
 > **Last Updated:** August 2026  
 > **Stack:** Kotlin · Jetpack Compose · Room · WorkManager · Google Drive API  
-> **Design Language:** Glassmorphism + Apple Liquid Glass Aesthetic  
+> **Design Language:** Apple HIG-style, dark first (see §10; the original glass concept was replaced in Nov 2026)  
 > **Budget:** $0 — 100% Open Source
 
 ---
@@ -95,7 +95,7 @@ Intent Pay is not another expense tracker. It's a **post-payment intelligence la
 │   │  Entry      │ │  Wizard   │ │  Screen    │                      │
 │   └────────────┘ └────────────┘ └────────────┘                      │
 │                                                                      │
-│              Jetpack Compose + Glassmorphism Design System            │
+│              Jetpack Compose + Apple-style Design System                 │
 └──────────────────────────────────────────────────────────────────────┘
                            ▼
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -191,27 +191,17 @@ com.intentpay/
     ├── navigation/
     │   └── IntentPayNavGraph.kt             ← NEW (extracted)
     │
-    ├── designsystem/                        ← NEW
-    │   ├── GlassCard.kt
-    │   ├── GlassBottomBar.kt
-    │   ├── GlassTopBar.kt
-    │   ├── GlassButton.kt
-    │   ├── GlassTextField.kt
-    │   ├── GlassSurface.kt
-    │   ├── AnimatedCounter.kt
-    │   ├── CategoryChip.kt
-    │   ├── TransactionTile.kt
-    │   ├── SpendingRing.kt
-    │   └── GradientMesh.kt
+    ├── components/
+    │   ├── AppComponents.kt                 (GroupedCard, ScreenTitle, SectionLabel, ListDivider,
+    │   │                                     PrimaryButton, SecondaryButton, AppTextField, DetectedDot)
+    │   └── Format.kt                        (formatInr, displayMerchant)
     │
     ├── theme/
-    │   ├── Color.kt                         (enhanced)
-    │   ├── Theme.kt                         (enhanced)
-    │   ├── Type.kt                          (enhanced)
-    │   ├── Spacing.kt                       ← NEW
-    │   ├── GlassTokens.kt                  ← NEW
-    │   └── Animation.kt                    ← NEW
+    │   ├── Color.kt                         (one neutral ramp + sage accent, dark and light)
+    │   ├── Theme.kt                         (Material3 role mapping)
+    │   └── Type.kt                          (Apple type scale, tabular figures)
     │
+
     ├── splash/
     │   └── SplashScreen.kt
     │
@@ -890,368 +880,51 @@ class GoogleDriveSync(private val context: Context) {
 
 ## 10. UI Design System
 
-### 10.1 Design Philosophy
+> The original blueprint here described a glassmorphism / Liquid Glass system (blurred cards, gradient mesh,
+> glass tokens). That was replaced by the system below. Section 11 is the original screen concept and is kept
+> for the feature list, not the visuals.
 
-**"Liquid Glass on Black Canvas"**
+### 10.1 Principles
 
-The design merges two aesthetics:
-- **Apple's Liquid Glass** (iOS 26) — translucent materials, depth through blur, light-catching borders
-- **Glassmorphism** — frosted glass cards floating over gradient meshes, semi-transparency, soft shadows
+- **Dark first, light at parity.** Dark is the design target; light is checked against the same screens.
+- **One neutral ramp and one accent.** Surfaces, borders and text come from the grey ramp. A single sage accent
+  marks the primary action, the selection and the auto-detected dot. No hue gradients, glows or blur.
+- **Flat depth.** A card is one surface step above the background with a 0.5dp hairline. No shadows.
+- **Signature detail.** An 8dp sage dot (`DetectedDot`) on every payment the app caught on its own. Manual
+  entries carry no dot, so the mark always means "detected".
+- **Copy.** Sentence case, no emoji, no exclamation marks, raw codes translated ("Detected from SMS").
 
-The result: a dark, premium feel where UI elements look like pieces of frosted glass floating over a deep, subtly animated gradient background.
+### 10.2 Tokens (`ui/theme/Color.kt`)
 
-### 10.2 Color Tokens
+| Role | Dark | Light |
+|---|---|---|
+| Background | `#000000` | `#F4F4F2` |
+| Surface (cards) | `#1C1C1E` | `#FFFFFF` |
+| Surface variant | `#2C2C2E` | `#EBEBE8` |
+| Hairline | `#38383A` | `#D8D8D4` |
+| Text / secondary text | `#F2F2F7` / `#AEAEB2` | `#1C1C1E` / `#636366` |
+| Accent | `#B8D4A4` | `#4F7046` |
+| Error | `#FF6961` | `#C73A32` |
 
-```kotlin
-// === FOUNDATION ===
-val CanvasBlack = Color(0xFF000000)
-val CanvasDeep = Color(0xFF050510)          // very slightly blue-black
+Every Material3 colour role is set explicitly in `Theme.kt`, otherwise unset roles fall back to the baseline purple.
+Category colours (`Category.colorHex`) are muted earthy hues used only for chart segments and dots.
 
-// === GLASS SURFACES ===
-val GlassPrimary = Color(0x1AFFFFFF)        // 10% white — main card fill
-val GlassElevated = Color(0x26FFFFFF)       // 15% white — elevated cards
-val GlassPressed = Color(0x33FFFFFF)        // 20% white — tap feedback
-val GlassBorder = Color(0x33FFFFFF)         // 20% white — subtle edge
-val GlassBorderLight = Color(0x1AFFFFFF)    // 10% white — very subtle
+### 10.3 Type and spacing
 
-// === ACCENT COLORS (vibrant, optimistic) ===
-val AccentBlue = Color(0xFF0A84FF)          // primary actions
-val AccentGreen = Color(0xFF30D158)         // income, positive
-val AccentRed = Color(0xFFFF453A)           // alerts, overspend
-val AccentOrange = Color(0xFFFF9F0A)        // warnings
-val AccentPurple = Color(0xFFBF5AF2)        // insights, analytics
-val AccentCyan = Color(0xFF64D2FF)          // secondary info
-val AccentPink = Color(0xFFFF375F)          // shopping category
-val AccentYellow = Color(0xFFFFD60A)        // bills category
+- Scale in `Type.kt`: 44 (hero figure), 34 (screen title), 17 semibold (row title / buttons), 17 body, 15, 13, 11.
+  Letter spacing 0. Money uses tabular figures.
+- 4dp grid: 4 / 8 / 12 / 16 / 24 / 32. Cards 16dp radius, controls 12 to 14dp, 50dp primary buttons, 48dp minimum rows.
 
-// === TEXT ===
-val TextPrimary = Color(0xFFFFFFFF)
-val TextSecondary = Color(0x99EBEBF5)       // 60% white
-val TextTertiary = Color(0x4DEBEBF5)        // 30% white
-val TextOnAccent = Color(0xFFFFFFFF)
+### 10.4 Components (`ui/components`)
 
-// === GRADIENT MESH (background) ===
-val MeshColor1 = Color(0xFF0A1628)          // deep navy
-val MeshColor2 = Color(0xFF1A0A2E)          // deep purple
-val MeshColor3 = Color(0xFF0A2818)          // deep emerald
-// These shift subtly over time for a living background feel
-```
+`GroupedCard`, `ScreenTitle`, `SectionLabel`, `ListDivider`, `PrimaryButton` / `SecondaryButton` (with `compact`),
+`AppTextField`, `DetectedDot`, `formatInr` (Indian grouping, 2 decimals) and `displayMerchant` (title-cases
+all-caps SMS merchants). New screens should compose these rather than restyling Material widgets.
 
-### 10.3 Typography Scale
+### 10.5 Motion
 
-Based on Apple's SF Pro conventions, using system default (which renders as Roboto on Android, matching the weight/size philosophy):
-
-```kotlin
-object IntentPayType {
-    // Display — huge numbers (spending totals, balances)
-    val displayLarge = TextStyle(fontSize = 56.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-    val displayMedium = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
-
-    // Title — screen headers, section headers
-    val titleLarge = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold)
-    val titleMedium = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold)
-    val titleSmall = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-
-    // Body — general content
-    val bodyLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Normal)
-    val bodyMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal)
-    val bodySmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal)
-
-    // Label — chips, buttons, section headers
-    val labelLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-    val labelMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium)
-    val labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
-
-    // Caption — timestamps, metadata
-    val caption = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = TextSecondary)
-}
-```
-
-### 10.4 Spacing System
-
-8pt grid with 4pt subdivisions (Apple convention):
-
-```kotlin
-object Spacing {
-    val xxxs = 2.dp
-    val xxs = 4.dp
-    val xs = 8.dp
-    val sm = 12.dp
-    val md = 16.dp
-    val lg = 24.dp
-    val xl = 32.dp
-    val xxl = 40.dp
-    val xxxl = 56.dp
-
-    // Screen padding
-    val screenHorizontal = 20.dp  // Apple uses 20dp side margins
-    val screenVertical = 16.dp
-
-    // Card internal padding
-    val cardPadding = 20.dp
-
-    // Section spacing
-    val sectionGap = 32.dp
-}
-```
-
-### 10.5 Core Glass Components
-
-#### GlassCard
-
-The foundational component. A frosted glass card with blur, border, and subtle shadow.
-
-```kotlin
-@Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    blur: Dp = 20.dp,
-    fillAlpha: Float = 0.10f,
-    borderAlpha: Float = 0.20f,
-    cornerRadius: Dp = 20.dp,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(cornerRadius))
-            // Background blur (requires Android 12+ or Cloudy library fallback)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = fillAlpha),
-                        Color.White.copy(alpha = fillAlpha * 0.6f)
-                    )
-                )
-            )
-            .border(
-                width = 0.5.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = borderAlpha),
-                        Color.White.copy(alpha = borderAlpha * 0.3f)
-                    )
-                ),
-                shape = RoundedCornerShape(cornerRadius)
-            )
-    ) {
-        Column(
-            modifier = Modifier.padding(Spacing.cardPadding),
-            content = content
-        )
-    }
-}
-```
-
-#### GlassBottomBar
-
-Tab bar with frosted glass background:
-
-```kotlin
-@Composable
-fun GlassBottomBar(
-    selectedTab: Tab,
-    onTabSelected: (Tab) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Color.White.copy(alpha = 0.08f)
-            )
-            .border(
-                width = 0.5.dp,
-                color = Color.White.copy(alpha = 0.15f),
-                shape = RectangleShape
-            )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .navigationBarsPadding(),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Tab.values().forEach { tab ->
-                GlassTabItem(
-                    tab = tab,
-                    isSelected = tab == selectedTab,
-                    onClick = { onTabSelected(tab) }
-                )
-            }
-        }
-    }
-}
-
-enum class Tab(val label: String, val icon: ImageVector) {
-    DASHBOARD("Home", Icons.Rounded.Home),
-    INSIGHTS("Insights", Icons.Rounded.PieChart),
-    HISTORY("History", Icons.Rounded.Receipt),
-    SETTINGS("Settings", Icons.Rounded.Settings)
-}
-```
-
-#### GlassButton
-
-```kotlin
-@Composable
-fun GlassButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isPrimary: Boolean = true,
-    enabled: Boolean = true
-) {
-    val bg = if (isPrimary) AccentBlue else GlassPrimary
-    val contentColor = if (isPrimary) Color.White else TextSecondary
-
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = bg,
-            disabledContainerColor = GlassPrimary
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-    ) {
-        Text(
-            text = text,
-            style = IntentPayType.labelLarge,
-            color = if (enabled) contentColor else TextTertiary
-        )
-    }
-}
-```
-
-#### SpendingRing (Donut Chart)
-
-```kotlin
-@Composable
-fun SpendingRing(
-    categorySpending: List<CategorySpending>,
-    totalBudget: Double,
-    modifier: Modifier = Modifier,
-    size: Dp = 200.dp,
-    strokeWidth: Dp = 24.dp
-) {
-    // Animated donut chart drawn with Canvas
-    // Each category gets a colored arc segment
-    // Center shows total amount with animated counter
-    // Gentle glow effect on the active/largest segment
-}
-```
-
-#### AnimatedCounter
-
-Numbers that roll up/down when values change:
-
-```kotlin
-@Composable
-fun AnimatedCounter(
-    targetValue: Double,
-    prefix: String = "₹",
-    style: TextStyle = IntentPayType.displayMedium,
-    color: Color = TextPrimary
-) {
-    val animatedValue by animateFloatAsState(
-        targetValue = targetValue.toFloat(),
-        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
-    )
-    Text(
-        text = "$prefix${animatedValue.format()}",
-        style = style,
-        color = color
-    )
-}
-```
-
-### 10.6 Gradient Mesh Background
-
-A subtle, slowly-shifting gradient that sits behind all content:
-
-```kotlin
-@Composable
-fun GradientMeshBackground(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val infiniteTransition = rememberInfiniteTransition()
-    val offset by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(20_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-
-    Box(modifier = modifier.fillMaxSize()) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            // Draw 3-4 large radial gradients at different positions
-            // Positions shift slowly based on offset
-            // Creates a subtle "living" background
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(MeshColor2, Color.Transparent),
-                    center = Offset(size.width * (0.2f + offset * 0.3f), size.height * 0.3f),
-                    radius = size.width * 0.6f
-                )
-            )
-            // ... more circles for mesh effect
-        }
-        content()
-    }
-}
-```
-
-### 10.7 Animations & Motion
-
-```kotlin
-object IntentPayMotion {
-    // Screen transitions
-    val enterTransition = fadeIn(tween(300)) + slideInVertically(
-        initialOffsetY = { it / 20 },
-        animationSpec = tween(300, easing = FastOutSlowInEasing)
-    )
-
-    // Card appearance (staggered)
-    fun cardDelay(index: Int) = tween<Float>(
-        durationMillis = 400,
-        delayMillis = index * 60,
-        easing = FastOutSlowInEasing
-    )
-
-    // Number counter roll
-    val counterSpec = tween<Float>(800, easing = FastOutSlowInEasing)
-
-    // Reflection overlay entrance
-    val reflectionEnter = fadeIn(tween(200)) + slideInVertically(
-        initialOffsetY = { it },
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f)
-    )
-
-    // Category chip selection
-    val chipScale = spring<Float>(dampingRatio = 0.6f, stiffness = 500f)
-}
-```
-
-### 10.8 Haptic Feedback
-
-```kotlin
-object IntentPayHaptics {
-    // Light tap for selections
-    fun selection(view: View) = view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-
-    // Medium for confirmations
-    fun confirm(view: View) = view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-
-    // Heavy for reflection popup
-    fun alert(view: View) = view.performHapticFeedback(HapticFeedbackConstants.REJECT)
-}
-```
+Fade transitions between tabs (200 / 120 ms) and a 600 ms ring sweep. No bounce, no pulsing. Splash is the
+monochrome mark fading in on the window background; the launcher icon is the same mark on `#1C1C1E`.
 
 ---
 

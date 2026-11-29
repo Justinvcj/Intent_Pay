@@ -24,7 +24,7 @@
                                                                       â”‚
 â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”                  â–¼
 â”‚ Jetpack Compose  â”‚ â—„â”€â”€â”€ â”‚ Room SQLite Database   â”‚ â—„â”€â”€â”€ â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚ Glassmorphic UI  â”‚      â”‚ & Budget Table Entity  â”‚      â”‚ High-Value Reflection â”‚
+â”‚ Compose UI         â”‚      â”‚ & Budget Table Entity  â”‚      â”‚ High-Value Reflection â”‚
 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜      â”‚ Behavioral Friction UIâ”‚
                                                           â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
@@ -40,7 +40,7 @@
 - **Zero-Latency SMS Interception** â€” Listens for incoming banking SMS notifications instantly using native Android `BroadcastReceivers` (`SmsReceiver.kt`).
 - **Deterministic Expense Classifier** â€” Extracts transaction amounts, merchant names, and categories with local regex rules (`KeywordRuleMatcher.kt`).
 - **Behavioral Reflection Overlay** â€” Displays an immediate friction modal (`ReflectionActivity.kt`) on high-value purchases to prevent impulse spending.
-- **Glassmorphic Compose UI** â€” Features custom glass cards (`GlassCard.kt`), mesh backgrounds (`MeshBackground.kt`), and dynamic spending rings.
+- **Dark-first Compose UI** — One neutral ramp plus a single sage accent, flat grouped surfaces and the Apple type scale (`ui/theme`, `ui/components/AppComponents.kt`). A small sage dot marks every payment the app caught on its own.
 - **Google Sheets & CSV Export** â€” Supports periodic background synchronization and manual spreadsheet export via Android WorkManager.
 
 ---
@@ -119,7 +119,7 @@ If `KEYSTORE_PATH` is unset or the file does not exist, `assembleRelease` falls 
 | Layer | Technology |
 |---|---|
 | Language | Kotlin |
-| UI Framework | Jetpack Compose, Material Design 3, Glassmorphic Design System |
+| UI Framework | Jetpack Compose, Material Design 3, Apple-style design system (dark first) |
 | Local Storage | Android Room Database, SQLite, Android DataStore |
 | Background Processing | Android WorkManager, Kotlin Coroutines, StateFlow |
 | Build System | Gradle Kotlin DSL (`build.gradle.kts`) |

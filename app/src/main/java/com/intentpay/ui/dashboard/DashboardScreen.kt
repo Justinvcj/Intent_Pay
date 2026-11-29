@@ -120,7 +120,9 @@ fun DashboardScreen(
                             .height(4.dp)
                             .clip(CircleShape),
                         color = if (overBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {}
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(

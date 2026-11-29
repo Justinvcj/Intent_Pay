@@ -1,25 +1,40 @@
 package com.intentpay.ui.components
 
-import java.text.NumberFormat
 import java.util.Locale
-
-private val inr: NumberFormat = NumberFormat.getCurrencyInstance(Locale("en", "IN")).apply {
-    minimumFractionDigits = 2
-    maximumFractionDigits = 2
-}
-
-/** The single money format used across the app, e.g. ₹1,24,860.40. */
-fun formatInr(value: Double): String = inr.format(value)
+import kotlin.math.abs
 
 /**
- * SMS parsers hand back merchants in capitals (BIGBASKET). Show those in title case;
+ * The single money format used across the app, e.g. ₹1,24,860.40.
+ * Indian digit grouping (last three digits, then pairs) is done here instead of
+ * through NumberFormat so it is identical on every device and in unit tests.
+ */
+fun formatInr(value: Double): String {
+    val fixed = String.format(Locale.US, "%.2f", abs(value))
+    val whole = fixed.substringBefore('.')
+    val fraction = fixed.substringAfter('.')
+    val grouped = if (whole.length <= 3) {
+        whole
+    } else {
+        val head = whole.dropLast(3).reversed().chunked(2).joinToString(",").reversed()
+        "$head,${whole.takeLast(3)}"
+    }
+    val sign = if (value < 0 && fixed != "0.00") "-" else ""
+    return "$sign₹$grouped.$fraction"
+}
+
+/**
+ * Merchants come from SMS as capitals (BIGBASKET) or as raw UPI handles (zomato@ybl).
+ * Show handles by their name part and title-case capitals or all-lowercase handles;
  * names that already carry mixed case are left exactly as stored.
  */
 fun displayMerchant(raw: String?): String {
     val name = raw?.trim().orEmpty()
     if (name.isEmpty()) return "Unknown"
-    if (name != name.uppercase()) return name
-    return name.lowercase().split(' ').joinToString(" ") { word ->
+    val handleName = if ('@' in name) name.substringBefore('@').takeIf { it.isNotBlank() } else null
+    val base = handleName ?: name
+    val needsCase = base == base.uppercase() || (handleName != null && base == base.lowercase())
+    if (!needsCase) return base
+    return base.lowercase().split(' ').joinToString(" ") { word ->
         word.replaceFirstChar { it.uppercase() }
     }
 }

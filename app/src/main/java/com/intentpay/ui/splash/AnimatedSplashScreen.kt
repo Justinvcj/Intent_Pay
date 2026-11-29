@@ -19,10 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.intentpay.R
 import kotlinx.coroutines.delay
@@ -32,40 +30,37 @@ fun AnimatedSplashScreen(onAnimationFinished: () -> Unit) {
     var startAnimation by remember { mutableStateOf(false) }
 
     val scale by animateFloatAsState(
-        targetValue = if (startAnimation) 1.0f else 0.5f,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessLow
-        ),
+        targetValue = if (startAnimation) 1.0f else 0.92f,
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
         label = "splash_scale"
     )
     
     val alpha by animateFloatAsState(
         targetValue = if (startAnimation) 1.0f else 0.0f,
-        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
         label = "splash_alpha"
     )
 
     LaunchedEffect(Unit) {
         startAnimation = true
-        delay(1500)
+        delay(1000)
         onAnimationFinished()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0D0D12)), // Deeper dark for more premium look
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.intent_pay_logo),
-            contentDescription = "IntentPay Logo",
+            painter = painterResource(id = R.drawable.intentpay_logo),
+            contentDescription = "IntentPay",
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .size(160.dp)
                 .scale(scale)
                 .alpha(alpha)
-                .clip(RoundedCornerShape(32.dp))
         )
     }
 }

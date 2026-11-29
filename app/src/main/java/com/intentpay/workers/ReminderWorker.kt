@@ -56,7 +56,7 @@ class ReminderWorker(
         )
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher_round) // Using app icon
+            .setSmallIcon(R.drawable.ic_stat_mark)
             .setContentTitle("Pending Transactions")
             .setContentText("You have $count uncategorized transactions. Tap to review them.")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

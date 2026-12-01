@@ -1,5 +1,10 @@
 package com.intentpay.ui
 
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.outlined.Insights
+import com.intentpay.ui.insights.InsightsScreen
+import com.intentpay.ui.insights.InsightsViewModel
+import com.intentpay.ui.insights.InsightsViewModelFactory
 import com.intentpay.ui.categories.CategoriesScreen
 import com.intentpay.ui.categories.CategoriesViewModel
 import com.intentpay.ui.categories.CategoriesViewModelFactory
@@ -67,11 +72,12 @@ private data class Tab(
     val unselectedIcon: ImageVector
 )
 
-// Four top-level sections, single-word labels, filled icon when selected.
+// Five top-level sections, single-word labels, filled icon when selected.
 private val tabs = listOf(
     Tab("dashboard", "Summary", Icons.Rounded.Home, Icons.Outlined.Home),
     Tab("analytics", "Analytics", Icons.Rounded.PieChart, Icons.Outlined.PieChart),
     Tab("history", "History", Icons.Rounded.History, Icons.Outlined.History),
+    Tab("insights", "Insights", Icons.Rounded.Insights, Icons.Outlined.Insights),
     Tab("settings", "Settings", Icons.Rounded.Settings, Icons.Outlined.Settings)
 )
 
@@ -83,7 +89,8 @@ fun MainScreen(
     pendingReviewFactory: PendingReviewViewModelFactory,
     analyticsFactory: AnalyticsViewModelFactory,
     historyFactory: HistoryViewModelFactory,
-    categoriesFactory: CategoriesViewModelFactory
+    categoriesFactory: CategoriesViewModelFactory,
+    insightsFactory: InsightsViewModelFactory
 ) {
     val navController = rememberNavController()
 
@@ -218,6 +225,11 @@ fun MainScreen(
             composable("history") {
                 val viewModel: HistoryViewModel = viewModel(factory = historyFactory)
                 HistoryScreen(viewModel = viewModel)
+            }
+
+            composable("insights") {
+                val viewModel: InsightsViewModel = viewModel(factory = insightsFactory)
+                InsightsScreen(viewModel = viewModel)
             }
         }
     }

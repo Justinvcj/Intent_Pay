@@ -43,6 +43,7 @@
 - **Dark-first Compose UI** — One neutral ramp plus a single sage accent, flat grouped surfaces and the Apple type scale (`ui/theme`, `ui/components/AppComponents.kt`). A small sage dot marks every payment the app caught on its own.
 - **Budget alerts** — A notification at 50%, 80% and 100% of the monthly budget and when the daily limit is reached, each once per period (`data/alerts`). Can be switched off in Settings.
 - **Custom categories** — Create, rename, recolour and delete your own categories (Settings, Custom categories). They work everywhere the built-in ones do: pickers, merchant memory, Analytics and exports.
+- **Insights** — A tab that turns the payment list into answers: where the month is heading and what you can spend per day, this week and this month against before, spending by day of the week, top merchants, what changed by category, and how often you note a reason (`data/insights`, all computed on the phone).
 - **Google Sheets & CSV Export** — Supports periodic background synchronization and manual spreadsheet export via Android WorkManager.
 
 ---

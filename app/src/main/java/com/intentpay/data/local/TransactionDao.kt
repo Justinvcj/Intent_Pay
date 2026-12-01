@@ -49,6 +49,13 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE needsReview = 1 AND dateMillis <= :before ORDER BY dateMillis DESC")
     suspend fun getUncategorizedBefore(before: Long): List<TransactionEntity>
 
+    /** Moves payments out of a category; expenses are flagged for review again, income is left alone. */
+    @Query("UPDATE transactions SET categoryName = :to, needsReview = CASE WHEN isIncome = 0 THEN 1 ELSE needsReview END WHERE categoryName = :from")
+    suspend fun reassignCategory(from: String, to: String): Int
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE categoryName = :key")
+    suspend fun countInCategory(key: String): Int
+
     @Query("UPDATE transactions SET reminderCount = reminderCount + 1 WHERE id IN (:ids)")
     suspend fun incrementReminderCount(ids: List<Long>): Int
 }

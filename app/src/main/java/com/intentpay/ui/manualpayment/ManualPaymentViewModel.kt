@@ -5,11 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.intentpay.data.local.TransactionEntity
 import com.intentpay.data.repository.TransactionRepository
-import com.intentpay.domain.models.Category
 import kotlinx.coroutines.launch
 
 class ManualPaymentViewModel(private val repository: TransactionRepository) : ViewModel() {
-    fun recordPlannedTransaction(amount: Double, merchant: String, purpose: String, category: Category) {
+    fun recordPlannedTransaction(amount: Double, merchant: String, purpose: String, categoryKey: String) {
         viewModelScope.launch {
             repository.insertTransaction(
                 TransactionEntity(
@@ -17,7 +16,7 @@ class ManualPaymentViewModel(private val repository: TransactionRepository) : Vi
                     merchant = merchant,
                     dateMillis = System.currentTimeMillis(),
                     purpose = purpose.trim(),
-                    categoryName = category.name,
+                    categoryName = categoryKey,
                     upiRefId = null,
                     autoDetected = false
                 )

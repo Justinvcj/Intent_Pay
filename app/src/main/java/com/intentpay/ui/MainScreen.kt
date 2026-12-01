@@ -1,5 +1,8 @@
 package com.intentpay.ui
 
+import com.intentpay.ui.categories.CategoriesScreen
+import com.intentpay.ui.categories.CategoriesViewModel
+import com.intentpay.ui.categories.CategoriesViewModelFactory
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,7 +82,8 @@ fun MainScreen(
     settingsFactory: SettingsViewModelFactory,
     pendingReviewFactory: PendingReviewViewModelFactory,
     analyticsFactory: AnalyticsViewModelFactory,
-    historyFactory: HistoryViewModelFactory
+    historyFactory: HistoryViewModelFactory,
+    categoriesFactory: CategoriesViewModelFactory
 ) {
     val navController = rememberNavController()
 
@@ -184,6 +188,15 @@ fun MainScreen(
             composable("settings") {
                 val viewModel: com.intentpay.ui.settings.SettingsViewModel = viewModel(factory = settingsFactory)
                 SettingsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenCategories = { navController.navigate("categories") }
+                )
+            }
+
+            composable("categories") {
+                val viewModel: CategoriesViewModel = viewModel(factory = categoriesFactory)
+                CategoriesScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )

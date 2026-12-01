@@ -1,5 +1,6 @@
 package com.intentpay.ui.analytics
 
+import com.intentpay.domain.models.CategoryKeys
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import java.util.Calendar
 
 data class CategorySpend(
-    val category: Category,
+    val categoryKey: String,
     val amount: Double,
     val percentage: Float
 )
@@ -47,20 +48,20 @@ class AnalyticsViewModel(repository: TransactionRepository) : ViewModel() {
         val startOfMonth = calendar.timeInMillis
 
         val thisMonthExpenses = transactions.filter {
-            it.dateMillis >= startOfMonth && !it.isIncome && it.categoryName != Category.UNCATEGORIZED.name
+            it.dateMillis >= startOfMonth && !it.isIncome && it.categoryName != CategoryKeys.UNCATEGORIZED
         }
 
         val total = thisMonthExpenses.sumOf { it.amount }
         if (total <= 0) return MonthlySummary(total, emptyList())
 
         val grouped = thisMonthExpenses.groupBy {
-            try { Category.valueOf(it.categoryName) } catch (e: Exception) { Category.OTHER }
+            if (CategoryKeys.isKnownShape(it.categoryName)) it.categoryName else Category.OTHER.name
         }
 
         val spends = grouped.map { (cat, txs) ->
             val catTotal = txs.sumOf { it.amount }
             CategorySpend(
-                category = cat,
+                categoryKey = cat,
                 amount = catTotal,
                 percentage = (catTotal / total).toFloat()
             )

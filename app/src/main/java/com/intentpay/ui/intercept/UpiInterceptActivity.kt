@@ -1,5 +1,6 @@
 package com.intentpay.ui.intercept
 
+import com.intentpay.domain.models.CategoryKeys
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -138,7 +139,11 @@ class UpiInterceptActivity : ComponentActivity() {
         
         CoroutineScope(Dispatchers.IO).launch {
             val category = app.merchantMemory.resolve(payee)
-            val updatedTx = tx.copy(categoryName = category.name)
+            val updatedTx = tx.copy(
+                categoryName = category,
+                // A payment we could not categorise stays in Pending review even if the person tapped Save.
+                needsReview = tx.needsReview || category == CategoryKeys.UNCATEGORIZED
+            )
             app.transactionRepository.insertTransaction(updatedTx)
         }
     }

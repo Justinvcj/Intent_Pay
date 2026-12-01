@@ -1,5 +1,6 @@
 package com.intentpay.ui.analytics
 
+import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -28,6 +29,7 @@ fun SpendingRing(
     totalSpent: Double,
     modifier: Modifier = Modifier
 ) {
+    val catalog = LocalCategoryCatalog.current
     val animatedSweep = remember { Animatable(0f) }
     val emptyTrackColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -70,7 +72,7 @@ fun SpendingRing(
 
             spends.forEach { spend ->
                 val sweepAngle = spend.percentage * 360f * animatedSweep.value
-                val color = Color(spend.category.colorHex)
+                val color = Color(catalog.color(spend.categoryKey))
 
                 drawArc(
                     color = color,
@@ -92,7 +94,7 @@ fun SpendingRing(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("Top category", color = labelColor, style = MaterialTheme.typography.bodySmall)
-                Text(top.category.displayName, color = valueColor, style = MaterialTheme.typography.titleLarge)
+                Text(catalog.label(top.categoryKey), color = valueColor, style = MaterialTheme.typography.titleLarge)
                 Text(
                     "${(top.percentage * 100).toInt()}% of spending",
                     color = labelColor,

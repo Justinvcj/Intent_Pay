@@ -8,12 +8,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.intentpay.categorization.normalizeMerchantKey
 
-@Database(entities = [TransactionEntity::class, BudgetEntity::class, MerchantRuleEntity::class], version = 4, exportSchema = false)
+@Database(entities = [TransactionEntity::class, BudgetEntity::class, MerchantRuleEntity::class, CustomCategoryEntity::class], version = 5, exportSchema = false)
 abstract class IntentPayDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
     abstract fun merchantRuleDao(): MerchantRuleDao
+    abstract fun customCategoryDao(): CustomCategoryDao
 
     companion object {
         /**
@@ -74,6 +75,20 @@ abstract class IntentPayDatabase : RoomDatabase() {
             }
         }
 
+        /** Adds the budget-alerts switch (on by default) and the custom categories table. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE budget_config ADD COLUMN budgetAlertsEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS custom_categories (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "name TEXT NOT NULL, " +
+                        "colorHex INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_custom_categories_name ON custom_categories (name)")
+            }
+        }
+
         @Volatile
         private var INSTANCE: IntentPayDatabase? = null
 
@@ -84,7 +99,7 @@ abstract class IntentPayDatabase : RoomDatabase() {
                     IntentPayDatabase::class.java,
                     "intentpay_database"
                 )
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 // A missing migration must fail loudly instead of silently wiping the payment history.
                 .fallbackToDestructiveMigrationFrom(true, 1) // pre-release v1 had no migration path
                 .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)

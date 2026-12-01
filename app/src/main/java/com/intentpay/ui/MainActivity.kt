@@ -1,5 +1,9 @@
 package com.intentpay.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.intentpay.domain.models.CategoryCatalog
+import com.intentpay.ui.components.LocalCategoryCatalog
+import com.intentpay.ui.categories.CategoriesViewModelFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,13 +38,16 @@ class MainActivity : ComponentActivity() {
 
         val dashboardFactory = DashboardViewModelFactory(repository)
         val manualPayFactory = ManualPaymentViewModelFactory(repository)
-        val settingsFactory = SettingsViewModelFactory(repository)
+        val settingsFactory = SettingsViewModelFactory(repository, app.categoryRepository)
+        val categoriesFactory = CategoriesViewModelFactory(app.categoryRepository)
         val pendingReviewFactory = PendingReviewViewModelFactory(repository, app.merchantMemory)
         val analyticsFactory = AnalyticsViewModelFactory(repository)
         val historyFactory = HistoryViewModelFactory(repository)
 
         setContent {
+            val catalog by app.categoryRepository.catalog.collectAsState(initial = CategoryCatalog.BuiltInOnly)
             IntentPayTheme {
+              CompositionLocalProvider(LocalCategoryCatalog provides catalog) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -70,10 +77,12 @@ class MainActivity : ComponentActivity() {
                             settingsFactory = settingsFactory,
                             pendingReviewFactory = pendingReviewFactory,
                             analyticsFactory = analyticsFactory,
-                            historyFactory = historyFactory
+                            historyFactory = historyFactory,
+                            categoriesFactory = categoriesFactory
                         )
                     }
                 }
+              }
             }
         }
     }

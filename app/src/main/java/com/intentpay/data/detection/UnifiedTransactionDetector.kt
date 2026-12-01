@@ -3,7 +3,7 @@ package com.intentpay.data.detection
 import com.intentpay.categorization.MerchantMemory
 import com.intentpay.data.local.TransactionEntity
 import com.intentpay.data.repository.TransactionRepository
-import com.intentpay.domain.models.Category
+import com.intentpay.domain.models.CategoryKeys
 
 data class ParsedTransaction(
     val amount: Double,
@@ -36,12 +36,12 @@ class UnifiedTransactionDetector(
             normalizedMerchant = normalized,
             dateMillis = System.currentTimeMillis(),
             purpose = null,
-            categoryName = category.name,
+            categoryName = category,
             upiRefId = parsed.upiRef,
             autoDetected = true,
             isIncome = parsed.isIncome,
             source = parsed.source,
-            needsReview = (category == Category.UNCATEGORIZED && !parsed.isIncome),
+            needsReview = (category == CategoryKeys.UNCATEGORIZED && !parsed.isIncome),
             reminderCount = 0
         )
 

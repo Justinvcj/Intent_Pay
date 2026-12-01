@@ -1,5 +1,6 @@
 package com.intentpay.ui.pending
 
+import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.intentpay.data.local.TransactionEntity
-import com.intentpay.domain.models.Category
 import com.intentpay.ui.components.GroupedCard
 import com.intentpay.ui.components.displayMerchant
 import com.intentpay.ui.components.formatInr
@@ -111,7 +111,7 @@ fun PendingReviewScreen(
                 items(pendingTransactions, key = { it.id }) { tx ->
                     PendingTransactionCard(
                         transaction = tx,
-                        onCategorySelected = { category -> viewModel.categorize(tx, category) }
+                        onCategorySelected = { key -> viewModel.categorize(tx, key) }
                     )
                 }
             }
@@ -123,9 +123,10 @@ fun PendingReviewScreen(
 @Composable
 fun PendingTransactionCard(
     transaction: TransactionEntity,
-    onCategorySelected: (Category) -> Unit
+    onCategorySelected: (String) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val catalog = LocalCategoryCatalog.current
     val sign = if (transaction.isIncome) "+" else "−"
 
     GroupedCard(modifier = Modifier.animateContentSize()) {
@@ -163,9 +164,9 @@ fun PendingTransactionCard(
             )
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Category.values().filter { it != Category.UNCATEGORIZED }) { category ->
+                items(catalog.selectable) { category ->
                     AssistChip(
-                        onClick = { onCategorySelected(category) },
+                        onClick = { onCategorySelected(category.key) },
                         label = { Text(category.displayName, style = MaterialTheme.typography.bodyMedium) },
                         shape = RoundedCornerShape(12.dp),
                         colors = AssistChipDefaults.assistChipColors(

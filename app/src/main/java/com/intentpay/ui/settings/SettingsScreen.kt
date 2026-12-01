@@ -1,5 +1,8 @@
 package com.intentpay.ui.settings
 
+import android.app.TimePickerDialog
+import com.intentpay.IntentPayApplication
+import androidx.compose.material.icons.rounded.Alarm
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,6 +68,8 @@ fun SettingsScreen(
     var sheetIdInput by remember { mutableStateOf("") }
 
     val context = LocalContext.current
+    val reminderHour = budget?.endOfDayReminderHour ?: 21
+    val reminderMinute = budget?.endOfDayReminderMinute ?: 0
     var signedInEmail by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -187,10 +192,31 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsGroup(title = "Google Drive sync") {
+            SettingsGroup(title = "Reminders") {
+                SettingsRow(
+                    icon = Icons.Rounded.Alarm,
+                    label = "Daily reminder",
+                    value = formatReminderTime(reminderHour, reminderMinute),
+                    trailing = { SettingsChevron() },
+                    onClick = {
+                        TimePickerDialog(
+                            context,
+                            { _, hour, minute ->
+                                viewModel.updateReminderTime(hour, minute)
+                                (context.applicationContext as IntentPayApplication).rescheduleReminder(hour, minute)
+                            },
+                            reminderHour,
+                            reminderMinute,
+                            false
+                        ).show()
+                    }
+                )
+            }
+
+            SettingsGroup(title = "Google Sheets sync") {
                 SettingsTextFieldRow(
                     icon = Icons.Rounded.Folder,
-                    label = "Drive folder ID",
+                    label = "Spreadsheet ID",
                     placeholder = "Not set",
                     value = sheetIdInput,
                     onValueChange = { sheetIdInput = it }
@@ -254,18 +280,24 @@ fun SettingsScreen(
             PrimaryButton(
                 text = "Save",
                 onClick = {
-                    viewModel.updateBudget(
+                    viewModel.saveSettings(
                         monthly = monthlyInput.toDoubleOrNull() ?: 10000.0,
                         daily = dailyInput.toDoubleOrNull() ?: 500.0,
-                        reflection = reflectionInput.toDoubleOrNull() ?: 200.0
+                        reflection = reflectionInput.toDoubleOrNull() ?: 200.0,
+                        spreadsheetId = sheetIdInput
                     )
-                    viewModel.updateSheetId(sheetIdInput)
                     onBack()
                 }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
     }
+}
+
+/** 21:00 shown as "9:00 PM". */
+private fun formatReminderTime(hour: Int, minute: Int): String {
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    return String.format(java.util.Locale.getDefault(), "%d:%02d %s", h12, minute, if (hour < 12) "AM" else "PM")
 }
 
 private fun plain(value: Double): String =

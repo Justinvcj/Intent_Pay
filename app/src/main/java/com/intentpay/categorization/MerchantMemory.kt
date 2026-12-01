@@ -32,7 +32,7 @@ class MerchantMemory(
         }
 
         // 3. Check keyword rules (built-in heuristics)
-        val keywordMatch = KeywordRules.match(normalized)
+        val keywordMatch = KeywordRules.match(rawMerchant)
         if (keywordMatch != null) {
             // Auto-save this as a rule
             learn(rawMerchant, keywordMatch, createdByUser = false)

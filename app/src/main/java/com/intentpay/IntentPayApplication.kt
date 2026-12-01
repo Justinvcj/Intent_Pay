@@ -1,5 +1,8 @@
 package com.intentpay
 
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import com.intentpay.data.repository.SyncWorker
 import android.app.Application
 import com.intentpay.data.local.BudgetEntity
 import com.intentpay.data.local.IntentPayDatabase
@@ -36,6 +39,8 @@ class IntentPayApplication : Application() {
         transactionDetector = UnifiedTransactionDetector(transactionRepository, merchantMemory)
         dataStoreManager = com.intentpay.data.local.DataStoreManager(this)
         
+        scheduleSync()
+
         // Initialize default budget if not exists, then schedule the daily reminder
         // at the configured wall-clock time.
         applicationScope.launch {
@@ -53,15 +58,30 @@ class IntentPayApplication : Application() {
         }
     }
 
-    private fun scheduleReminder(hour: Int, minute: Int) {
+    /**
+     * Syncs to Google Sheets every few hours when online, so payments saved from Pending review, Add
+     * payment or the payment-detected dialog are not stuck waiting for the next reflection.
+     * The worker does nothing unless a Google account and a spreadsheet ID are configured.
+     */
+    private fun scheduleSync() {
+        val request = PeriodicWorkRequestBuilder<SyncWorker>(6, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(this)
+            .enqueueUniquePeriodicWork("periodic_sync", ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+
+    private fun scheduleReminder(hour: Int, minute: Int) = enqueueReminder(hour, minute, ExistingPeriodicWorkPolicy.KEEP)
+
+    /** Called from Settings when the person picks a new reminder time. */
+    fun rescheduleReminder(hour: Int, minute: Int) =
+        enqueueReminder(hour, minute, ExistingPeriodicWorkPolicy.UPDATE)
+
+    private fun enqueueReminder(hour: Int, minute: Int, policy: ExistingPeriodicWorkPolicy) {
         val workRequest = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(millisUntil(hour, minute), TimeUnit.MILLISECONDS)
             .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "daily_reminders",
-            ExistingPeriodicWorkPolicy.KEEP,
-            workRequest
-        )
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork("daily_reminders", policy, workRequest)
     }
 
     private fun millisUntil(hour: Int, minute: Int): Long {

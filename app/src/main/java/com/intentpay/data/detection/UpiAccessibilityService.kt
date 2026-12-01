@@ -18,8 +18,7 @@ class UpiAccessibilityService : AccessibilityService() {
         "in.org.npci.upiapp" // BHIM
     )
 
-    private var lastAmount: String? = null
-    private var lastPayee: String? = null
+    private val tracker = PaymentScreenTracker()
     private var inUpiApp = false
 
     override fun onServiceConnected() {
@@ -36,48 +35,22 @@ class UpiAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
-
         val packageName = event.packageName?.toString() ?: return
-
         if (targetPackages.contains(packageName)) {
             inUpiApp = true
             val rootNode = rootInActiveWindow ?: return
             scrapeNodeInfo(rootNode)
-        } else if (inUpiApp && !targetPackages.contains(packageName)) {
-            // User left the UPI App (either payment complete or cancelled)
+        } else if (inUpiApp) {
+            // The person left the UPI app. Only a payment the app showed as successful is captured,
+            // so a cancelled or failed payment, or a balance check, raises nothing.
             inUpiApp = false
-            
-            // If we captured an amount, shoot up IntentPay asking for intent
-            if (lastAmount != null) {
-                launchInterceptActivity(lastAmount!!, lastPayee ?: "Unknown Merchant")
-                // Reset
-                lastAmount = null
-                lastPayee = null
-            }
+            tracker.onLeftApp()?.let { launchInterceptActivity(it.amount, it.payee ?: "Unknown Merchant") }
         }
     }
 
     private fun scrapeNodeInfo(node: AccessibilityNodeInfo?) {
         node ?: return
-        if (node.text != null) {
-            val text = node.text.toString()
-            // Look for amount (starts with ₹ or contains ₹)
-            if (text.contains("₹") && text.length < 15) {
-                // Extract numbers
-                val amountStr = text.replace("[^0-9.]".toRegex(), "")
-                if (amountStr.isNotBlank() && amountStr != ".") {
-                    lastAmount = amountStr
-                }
-            }
-            // Heuristics for Payee:
-            // "Paying [Name]" or "To [Name]"
-            if (text.startsWith("Paying ", ignoreCase = true)) {
-                lastPayee = text.substring(7).trim()
-            } else if (text.startsWith("To ", ignoreCase = true)) {
-                lastPayee = text.substring(3).trim()
-            }
-        }
-
+        node.text?.toString()?.let(tracker::onText)
         for (i in 0 until node.childCount) {
             scrapeNodeInfo(node.getChild(i))
         }

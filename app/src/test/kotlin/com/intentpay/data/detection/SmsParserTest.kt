@@ -41,6 +41,38 @@ class SmsParserTest {
     }
 
     @Test
+    fun hdfcSentFormat() {
+        val r = SmsParser.parseUpiMessage("Sent Rs.450.00 From HDFC Bank A/C *1234 To ZOMATO On 01/12/26 Ref 123456789012 Not You?")!!
+        assertEquals(450.0, r.amount, 0.001)
+        assertEquals("ZOMATO", r.merchant)
+        assertEquals("123456789012", r.upiRef)
+        assertFalse(r.isIncome)
+    }
+
+    @Test
+    fun sbiFormatWithoutCurrencyMarker() {
+        val r = SmsParser.parseUpiMessage("Dear UPI user A/C X1234 debited by 450.0 on date 01Dec26 trf to ZOMATO Refno 123456789012. If not u? call 1800111109")!!
+        assertEquals(450.0, r.amount, 0.001)
+        assertEquals("ZOMATO", r.merchant)
+        assertEquals("123456789012", r.upiRef)
+    }
+
+    @Test
+    fun iciciFormatNamesTheMerchantBeforeCredited() {
+        val r = SmsParser.parseUpiMessage("ICICI Bank Acct XX123 debited for Rs 450.00 on 01-Dec-26; ZOMATO credited. UPI:123456789012. Call 18002662 for dispute.")!!
+        assertEquals(450.0, r.amount, 0.001)
+        assertEquals("ZOMATO", r.merchant)
+        assertEquals("123456789012", r.upiRef)
+        assertFalse(r.isIncome)
+    }
+
+    @Test
+    fun elevenOrThirteenDigitNumbersAreNotReferences() {
+        val r = SmsParser.parseUpiMessage("Rs.99 debited from A/c XX1 to SHOP Ref 1234567890123")!!
+        assertNull(r.upiRef)
+    }
+
+    @Test
     fun creditMessageIsIncome() {
         val r = SmsParser.parseUpiMessage("Rs.250 credited to your A/c XX1234")!!
         assertEquals(250.0, r.amount, 0.001)

@@ -1,5 +1,9 @@
 package com.intentpay.data.repository
 
+import com.google.api.services.sheets.v4.model.AddSheetRequest
+import com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest
+import com.google.api.services.sheets.v4.model.Request
+import com.google.api.services.sheets.v4.model.SheetProperties
 import android.content.Context
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
@@ -31,6 +35,22 @@ class GoogleSheetsService(private val context: Context) {
         ).setApplicationName("IntentPay").build()
     }
 
+    /** Appends fail with a 400 if the year's tab is missing, so create it the first time it is needed. */
+    private fun ensureSheetExists(sheetsService: Sheets, spreadsheetId: String, sheetName: String) {
+        val existing = sheetsService.spreadsheets().get(spreadsheetId)
+            .setFields("sheets.properties.title")
+            .execute()
+            .sheets.orEmpty()
+            .mapNotNull { it.properties?.title }
+        if (sheetName in existing) return
+        val addSheet = Request().setAddSheet(
+            AddSheetRequest().setProperties(SheetProperties().setTitle(sheetName))
+        )
+        sheetsService.spreadsheets()
+            .batchUpdate(spreadsheetId, BatchUpdateSpreadsheetRequest().setRequests(listOf(addSheet)))
+            .execute()
+    }
+
     suspend fun appendTransactions(
         sheetsService: Sheets,
         spreadsheetId: String,
@@ -55,6 +75,8 @@ class GoogleSheetsService(private val context: Context) {
 
             listOf(dateStr, received, expense, purpose, "", balanceFormula)
         }
+
+        ensureSheetExists(sheetsService, spreadsheetId, sheetName)
 
         val body = ValueRange().setValues(values)
         

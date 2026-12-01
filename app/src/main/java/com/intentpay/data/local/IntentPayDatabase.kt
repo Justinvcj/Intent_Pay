@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.intentpay.categorization.normalizeMerchantKey
 
-@Database(entities = [TransactionEntity::class, BudgetEntity::class, MerchantRuleEntity::class], version = 3, exportSchema = false)
+@Database(entities = [TransactionEntity::class, BudgetEntity::class, MerchantRuleEntity::class], version = 4, exportSchema = false)
 abstract class IntentPayDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
@@ -64,6 +64,16 @@ abstract class IntentPayDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Rules the app derived from built-in keyword hints (not taught by the user) are dropped so they
+         * are re-derived with the stricter whole-word matching. Rules the user taught are kept.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DELETE FROM merchant_rules WHERE createdByUser = 0")
+            }
+        }
+
         @Volatile
         private var INSTANCE: IntentPayDatabase? = null
 
@@ -74,8 +84,10 @@ abstract class IntentPayDatabase : RoomDatabase() {
                     IntentPayDatabase::class.java,
                     "intentpay_database"
                 )
-                .addMigrations(MIGRATION_2_3)
-                .fallbackToDestructiveMigration()
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                // A missing migration must fail loudly instead of silently wiping the payment history.
+                .fallbackToDestructiveMigrationFrom(true, 1) // pre-release v1 had no migration path
+                .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
                 INSTANCE = instance
                 instance

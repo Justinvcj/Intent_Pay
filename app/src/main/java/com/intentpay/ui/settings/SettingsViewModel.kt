@@ -23,24 +23,30 @@ class SettingsViewModel(private val repository: TransactionRepository) : ViewMod
         }
     }
 
-    fun updateBudget(monthly: Double, daily: Double, reflection: Double) {
+    /**
+     * Saves the editable settings in one read-modify-write. Reading the stored row (not the possibly
+     * stale screen state) and copying it keeps every field this screen does not edit, such as the
+     * reminder time.
+     */
+    fun saveSettings(monthly: Double, daily: Double, reflection: Double, spreadsheetId: String) {
         viewModelScope.launch {
+            val current = repository.getBudgetSync()
+                ?: BudgetEntity(id = 1, monthlyBudget = monthly, dailyLimit = daily, reflectionThreshold = reflection)
             repository.setBudgetConfig(
-                BudgetEntity(
-                    id = 1,
+                current.copy(
                     monthlyBudget = monthly,
                     dailyLimit = daily,
                     reflectionThreshold = reflection,
-                    googleDriveFolderId = _budget.value?.googleDriveFolderId
+                    googleDriveFolderId = spreadsheetId.trim().ifEmpty { null }
                 )
             )
         }
     }
 
-    fun updateSheetId(sheetId: String) {
+    fun updateReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch {
-            val current = _budget.value ?: return@launch
-            repository.setBudgetConfig(current.copy(googleDriveFolderId = sheetId))
+            val current = repository.getBudgetSync() ?: return@launch
+            repository.setBudgetConfig(current.copy(endOfDayReminderHour = hour, endOfDayReminderMinute = minute))
         }
     }
 

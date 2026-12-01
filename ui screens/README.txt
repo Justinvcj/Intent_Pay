@@ -24,3 +24,4 @@ Dark is the primary theme; light is shown for the main screens. Data is test dat
 29  Payment-detected dialog, light
 30  Reflection sheet, light
 31-33  Large text (200%): Summary, Settings, Add payment
+34-37  Insights tab: dark, light, 200% text, empty state (these four show the five-tab bar; earlier screens show the previous four-tab bar)

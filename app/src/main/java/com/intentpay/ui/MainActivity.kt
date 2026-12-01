@@ -1,5 +1,6 @@
 package com.intentpay.ui
 
+import com.intentpay.ui.insights.InsightsViewModelFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import com.intentpay.domain.models.CategoryCatalog
 import com.intentpay.ui.components.LocalCategoryCatalog
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
         val pendingReviewFactory = PendingReviewViewModelFactory(repository, app.merchantMemory)
         val analyticsFactory = AnalyticsViewModelFactory(repository)
         val historyFactory = HistoryViewModelFactory(repository)
+        val insightsFactory = InsightsViewModelFactory(repository)
 
         setContent {
             val catalog by app.categoryRepository.catalog.collectAsState(initial = CategoryCatalog.BuiltInOnly)
@@ -78,7 +80,8 @@ class MainActivity : ComponentActivity() {
                             pendingReviewFactory = pendingReviewFactory,
                             analyticsFactory = analyticsFactory,
                             historyFactory = historyFactory,
-                            categoriesFactory = categoriesFactory
+                            categoriesFactory = categoriesFactory,
+                            insightsFactory = insightsFactory
                         )
                     }
                 }

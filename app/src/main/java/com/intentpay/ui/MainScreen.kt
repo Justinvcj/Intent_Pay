@@ -1,5 +1,8 @@
 package com.intentpay.ui
 
+import com.intentpay.ui.rules.MerchantRulesScreen
+import com.intentpay.ui.rules.MerchantRulesViewModel
+import com.intentpay.ui.rules.MerchantRulesViewModelFactory
 import com.intentpay.ui.insights.InsightsScreen
 import com.intentpay.ui.insights.InsightsViewModel
 import com.intentpay.ui.insights.InsightsViewModelFactory
@@ -122,6 +125,7 @@ fun MainScreen(
     analyticsFactory: AnalyticsViewModelFactory,
     historyFactory: HistoryViewModelFactory,
     categoriesFactory: CategoriesViewModelFactory,
+    merchantRulesFactory: MerchantRulesViewModelFactory,
     insightsFactory: InsightsViewModelFactory
 ) {
     val navController = rememberNavController()
@@ -227,7 +231,16 @@ fun MainScreen(
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
-                    onOpenCategories = { navController.navigate("categories") }
+                    onOpenCategories = { navController.navigate("categories") },
+                    onOpenMerchantRules = { navController.navigate("merchant_rules") }
+                )
+            }
+
+            composable("merchant_rules") {
+                val viewModel: MerchantRulesViewModel = viewModel(factory = merchantRulesFactory)
+                MerchantRulesScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
 

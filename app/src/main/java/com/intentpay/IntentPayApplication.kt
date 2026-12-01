@@ -1,5 +1,6 @@
 package com.intentpay
 
+import com.intentpay.data.repository.MerchantRuleRepository
 import com.intentpay.data.alerts.BudgetAlertEngine
 import com.intentpay.data.repository.CategoryRepository
 import kotlinx.coroutines.flow.combine
@@ -31,6 +32,7 @@ class IntentPayApplication : Application() {
     lateinit var transactionDetector: UnifiedTransactionDetector
     lateinit var dataStoreManager: com.intentpay.data.local.DataStoreManager
     lateinit var categoryRepository: CategoryRepository
+    lateinit var merchantRuleRepository: MerchantRuleRepository
     private lateinit var budgetAlertEngine: BudgetAlertEngine
 
     /** Application-lifetime scope for fire-and-forget startup work. */
@@ -49,6 +51,7 @@ class IntentPayApplication : Application() {
             ruleDao = database.merchantRuleDao(),
             onRulesChanged = { merchantMemory.clearCache() }
         )
+        merchantRuleRepository = MerchantRuleRepository(database.merchantRuleDao(), database.transactionDao(), merchantMemory)
         budgetAlertEngine = BudgetAlertEngine(this, dataStoreManager)
 
         // Budget alerts watch the data itself, so every source of payments is covered.

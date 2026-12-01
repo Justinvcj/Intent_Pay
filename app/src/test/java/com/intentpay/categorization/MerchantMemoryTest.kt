@@ -24,6 +24,12 @@ class MerchantMemoryTest {
             rows[pattern] = r.copy(timesUsed = r.timesUsed + 1, lastUsedMillis = now)
             return 1
         }
+        override suspend fun setCategory(pattern: String, categoryName: String, now: Long): Int {
+            val r = rows[pattern] ?: return 0
+            rows[pattern] = r.copy(categoryName = categoryName, createdByUser = true, lastUsedMillis = now)
+            return 1
+        }
+        override suspend fun deleteByPattern(pattern: String): Int = if (rows.remove(pattern) != null) 1 else 0
         override suspend fun deleteByCategory(categoryName: String): Int {
             val keys = rows.filterValues { it.categoryName == categoryName }.keys.toList()
             keys.forEach { rows.remove(it) }

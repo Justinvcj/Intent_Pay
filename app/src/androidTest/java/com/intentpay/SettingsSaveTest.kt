@@ -45,7 +45,15 @@ class SettingsSaveTest {
         }
         vm = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().let {
             var created: SettingsViewModel? = null
-            it.runOnMainSync { created = SettingsViewModel(repo, com.intentpay.data.repository.CategoryRepository(db.customCategoryDao(), db.transactionDao(), db.merchantRuleDao())) }
+            it.runOnMainSync {
+                created = SettingsViewModel(
+                    repo,
+                    com.intentpay.data.repository.CategoryRepository(db.customCategoryDao(), db.transactionDao(), db.merchantRuleDao()),
+                    com.intentpay.data.repository.MerchantRuleRepository(
+                        db.merchantRuleDao(), db.transactionDao(), com.intentpay.categorization.MerchantMemory(db.merchantRuleDao())
+                    )
+                )
+            }
             created!!
         }
     }

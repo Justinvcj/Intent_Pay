@@ -1,5 +1,6 @@
 package com.intentpay.ui.settings
 
+import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Category
 import android.app.TimePickerDialog
@@ -61,10 +62,12 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    onOpenCategories: () -> Unit = {}
+    onOpenCategories: () -> Unit = {},
+    onOpenMerchantRules: () -> Unit = {}
 ) {
     val budget by viewModel.budget.collectAsState()
     val customCategoryCount by viewModel.customCategoryCount.collectAsState()
+    val merchantRuleCount by viewModel.merchantRuleCount.collectAsState()
 
     var monthlyInput by remember { mutableStateOf("") }
     var dailyInput by remember { mutableStateOf("") }
@@ -185,6 +188,14 @@ fun SettingsScreen(
                     value = if (customCategoryCount == 0) "None" else customCategoryCount.toString(),
                     trailing = { SettingsChevron() },
                     onClick = onOpenCategories
+                )
+                SettingsDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.Rule,
+                    label = "Merchant rules",
+                    value = if (merchantRuleCount == 0) "None" else merchantRuleCount.toString(),
+                    trailing = { SettingsChevron() },
+                    onClick = onOpenMerchantRules
                 )
             }
 

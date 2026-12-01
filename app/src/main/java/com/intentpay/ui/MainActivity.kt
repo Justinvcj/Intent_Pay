@@ -1,5 +1,6 @@
 package com.intentpay.ui
 
+import com.intentpay.ui.rules.MerchantRulesViewModelFactory
 import com.intentpay.ui.insights.InsightsViewModelFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import com.intentpay.domain.models.CategoryCatalog
@@ -39,7 +40,8 @@ class MainActivity : ComponentActivity() {
 
         val dashboardFactory = DashboardViewModelFactory(repository)
         val manualPayFactory = ManualPaymentViewModelFactory(repository)
-        val settingsFactory = SettingsViewModelFactory(repository, app.categoryRepository)
+        val settingsFactory = SettingsViewModelFactory(repository, app.categoryRepository, app.merchantRuleRepository)
+        val merchantRulesFactory = MerchantRulesViewModelFactory(app.merchantRuleRepository)
         val categoriesFactory = CategoriesViewModelFactory(app.categoryRepository)
         val pendingReviewFactory = PendingReviewViewModelFactory(repository, app.merchantMemory)
         val analyticsFactory = AnalyticsViewModelFactory(repository)
@@ -81,6 +83,7 @@ class MainActivity : ComponentActivity() {
                             analyticsFactory = analyticsFactory,
                             historyFactory = historyFactory,
                             categoriesFactory = categoriesFactory,
+                            merchantRulesFactory = merchantRulesFactory,
                             insightsFactory = insightsFactory
                         )
                     }

@@ -53,6 +53,16 @@ interface TransactionDao {
     @Query("UPDATE transactions SET categoryName = :to, needsReview = CASE WHEN isIncome = 0 THEN 1 ELSE needsReview END WHERE categoryName = :from")
     suspend fun reassignCategory(from: String, to: String): Int
 
+    @Query("SELECT id, merchant, normalizedMerchant, isIncome, dateMillis FROM transactions")
+    fun getMerchantProbes(): Flow<List<MerchantProbe>>
+
+    @Query("SELECT id, merchant, normalizedMerchant, isIncome, dateMillis FROM transactions")
+    suspend fun getMerchantProbesSync(): List<MerchantProbe>
+
+    /** Files the given payments under a category and takes them out of Pending review. */
+    @Query("UPDATE transactions SET categoryName = :categoryName, needsReview = 0 WHERE id IN (:ids)")
+    suspend fun recategorize(ids: List<Long>, categoryName: String): Int
+
     @Query("SELECT COUNT(*) FROM transactions WHERE categoryName = :key")
     suspend fun countInCategory(key: String): Int
 

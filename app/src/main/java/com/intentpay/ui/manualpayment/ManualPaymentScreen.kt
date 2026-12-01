@@ -10,15 +10,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.intentpay.domain.models.Category
@@ -137,8 +143,56 @@ fun ManualPaymentScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
+            // Hero amount, centred — matches the final design prototype.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "Payment amount",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "₹",
+                        style = MaterialTheme.typography.displayMedium.copy(
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.Normal
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    BasicTextField(
+                        value = amount,
+                        onValueChange = { amount = it },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.displayMedium.copy(
+                            fontSize = 44.sp,
+                            textAlign = TextAlign.Start,
+                            color = MaterialTheme.colorScheme.onBackground
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.widthIn(min = 120.dp, max = 220.dp),
+                        decorationBox = { inner ->
+                            if (amount.isEmpty()) {
+                                Text(
+                                    "0.00",
+                                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 44.sp),
+                                    color = MaterialTheme.colorScheme.outline
+                                )
+                            }
+                            inner()
+                        }
+                    )
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+
             SecondaryButton(
-                text = "Scan QR code",
+                text = "Scan UPI QR code",
                 onClick = { cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA) }
             )
 
@@ -146,12 +200,6 @@ fun ManualPaymentScreen(
 
             SectionLabel("Payment details")
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppTextField(
-                    value = amount,
-                    onValueChange = { amount = it },
-                    label = "Amount (₹)",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
                 AppTextField(
                     value = merchantName,
                     onValueChange = { merchantName = it },
@@ -209,7 +257,7 @@ fun ManualPaymentScreen(
 
                     if (sanitizedAmount.isEmpty() || decimalCount > 1 || amountVal == null || amountVal <= 0.0) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("Invalid amount")
+                            snackbarHostState.showSnackbar("Enter an amount greater than zero")
                         }
                         return@PrimaryButton
                     }

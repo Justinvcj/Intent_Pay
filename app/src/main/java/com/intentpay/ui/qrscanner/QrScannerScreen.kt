@@ -17,11 +17,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -157,20 +161,38 @@ fun QrScannerScreen(
                 }
             )
 
-            // Framing guide: a plain outline, no animation.
-            Box(
+            // Framing guide: four L-shaped corner marks, matching the final design prototype.
+            Canvas(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(240.dp)
-                    .border(BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)), RoundedCornerShape(24.dp))
-            )
+            ) {
+                val stroke = 3.dp.toPx()
+                val arm = 28.dp.toPx()
+                val white = Color.White.copy(alpha = 0.9f)
+                val w = size.width
+                val h = size.height
+                val s = Stroke(width = stroke, cap = StrokeCap.Round)
+                // top-left
+                drawLine(white, Offset(0f, 0f), Offset(arm, 0f), stroke, cap = StrokeCap.Round)
+                drawLine(white, Offset(0f, 0f), Offset(0f, arm), stroke, cap = StrokeCap.Round)
+                // top-right
+                drawLine(white, Offset(w, 0f), Offset(w - arm, 0f), stroke, cap = StrokeCap.Round)
+                drawLine(white, Offset(w, 0f), Offset(w, arm), stroke, cap = StrokeCap.Round)
+                // bottom-left
+                drawLine(white, Offset(0f, h), Offset(arm, h), stroke, cap = StrokeCap.Round)
+                drawLine(white, Offset(0f, h), Offset(0f, h - arm), stroke, cap = StrokeCap.Round)
+                // bottom-right
+                drawLine(white, Offset(w, h), Offset(w - arm, h), stroke, cap = StrokeCap.Round)
+                drawLine(white, Offset(w, h), Offset(w, h - arm), stroke, cap = StrokeCap.Round)
+            }
             Text(
-                text = "Point the camera at a UPI QR code",
+                text = "Align the QR code within the frame",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
+                color = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 48.dp)
+                    .padding(bottom = 64.dp, start = 24.dp, end = 24.dp)
             )
         }
     }

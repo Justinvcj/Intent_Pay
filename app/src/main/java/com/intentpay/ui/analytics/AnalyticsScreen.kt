@@ -2,6 +2,10 @@ package com.intentpay.ui.analytics
 
 import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,7 +41,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun AnalyticsScreen(viewModel: AnalyticsViewModel) {
+fun AnalyticsScreen(viewModel: AnalyticsViewModel, onOpenInsights: () -> Unit = {}) {
     val spends by viewModel.categorySpends.collectAsState()
     val totalSpent by viewModel.totalSpent.collectAsState()
     val monthLabel = SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(Date())
@@ -64,17 +68,41 @@ fun AnalyticsScreen(viewModel: AnalyticsViewModel) {
         }
 
         item {
-            GroupedCard {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     SpendingRing(
                         spends = spends,
                         totalSpent = totalSpent,
-                        modifier = Modifier.fillMaxWidth(0.8f)
+                        modifier = Modifier.fillMaxWidth(0.7f)
+                    )
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            GroupedCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenInsights)
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Insights",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

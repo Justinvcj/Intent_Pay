@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.intentpay.R
 import kotlinx.coroutines.delay
 
-/** Graphite of the launcher icon background; the tile is the same in light and dark. */
-private val IconGraphite = Color(0xFF1C1C1E)
+/** Ink of the launcher icon background; the tile is the same in light and dark. */
+private val IconGraphite = Color(0xFF171A24)
 
 @Composable
 fun AnimatedSplashScreen(onAnimationFinished: () -> Unit) {

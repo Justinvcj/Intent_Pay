@@ -8,25 +8,33 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+import com.intentpay.ui.components.IntentPayMark
+import com.intentpay.ui.components.PrimaryButton
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -52,7 +60,8 @@ fun DashboardScreen(
     viewModel: DashboardViewModel,
     onNavigateToManualPayment: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToPendingReview: () -> Unit
+    onNavigateToPendingReview: () -> Unit,
+    onNavigateToHistory: () -> Unit = {}
 ) {
     val transactions by viewModel.allTransactions.collectAsState()
     val budget by viewModel.budgetDetails.collectAsState()
@@ -67,174 +76,192 @@ fun DashboardScreen(
     val overBudget = safeMonth > monthlyBudget
     val monthTitle = SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(Date())
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        // The host (MainScreen) Scaffold already applies system-bar insets to this
-        // destination; applying them again here would double the top/bottom padding.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onNavigateToManualPayment,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = CircleShape,
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+    val colors = MaterialTheme.colorScheme
+    val amountParts = formatInr(safeMonth).split(".")
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)
+    ) {
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = "Add payment")
+                Column(modifier = Modifier.weight(1f)) {
+                    ScreenTitle("Overview")
+                    Text(
+                        text = monthTitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+                IntentPayMark(color = colors.primary, size = 32.dp)
             }
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp)
-        ) {
-            item {
-                ScreenTitle(monthTitle, modifier = Modifier.padding(bottom = 24.dp))
-            }
 
-            // The moment on this screen: one large figure, one thin progress line, nothing else competing.
+        // The one large figure on the screen, with a thin budget line under it.
+        item {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Spent this month",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = buildAnnotatedString {
+                        append(amountParts[0])
+                        withStyle(SpanStyle(fontSize = 26.sp, fontWeight = FontWeight.Normal)) {
+                            append("." + amountParts.getOrElse(1) { "00" })
+                        }
+                    },
+                    style = MaterialTheme.typography.displayMedium,
+                    color = colors.onBackground,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Monthly budget", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(formatInr(monthlyBudget), style = MaterialTheme.typography.labelMedium, color = colors.onSurface)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(CircleShape),
+                    color = if (overBudget) colors.error else colors.primary,
+                    trackColor = colors.outlineVariant,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = if (overBudget) "${formatInr(safeMonth - monthlyBudget)} over budget" else "${formatInr(monthlyBudget - safeMonth)} remaining",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (overBudget) colors.error else colors.primary
+                    )
+                    Text(
+                        text = "${(progress * 100).roundToInt()}% used",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+
+        item {
+            GroupedCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Spent today", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Text(
+                        text = formatInr(safeToday),
+                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                        color = colors.onSurface
+                    )
+                }
+                if (pendingCount > 0) {
+                    ListDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onNavigateToPendingReview() }
+                            .heightIn(min = 64.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "$pendingCount",
+                            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                            color = colors.primary,
+                            modifier = Modifier.width(32.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Payments to review", style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                            Text(
+                                "Choose a category for each payment",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Recent payments", style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+                if (transactions.isNotEmpty()) {
+                    Text(
+                        "View all",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.primary,
+                        modifier = Modifier
+                            .clickable(role = Role.Button, onClick = onNavigateToHistory)
+                            .heightIn(min = 48.dp)
+                            .wrapContentHeight(Alignment.CenterVertically)
+                    )
+                }
+            }
+        }
+
+        if (transactions.isEmpty()) {
             item {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 32.dp)
+                        .padding(vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = "Spent this month",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = formatInr(safeMonth),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(CircleShape),
-                        color = if (overBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {}
-                    )
+                    Text("No payments yet", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = if (overBudget) {
-                            "${formatInr(safeMonth - monthlyBudget)} over ${formatInr(monthlyBudget)} budget"
-                        } else {
-                            "${formatInr(monthlyBudget - safeMonth)} left of ${formatInr(monthlyBudget)}"
-                        },
+                        "Add a payment, or turn on detection in Settings.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (overBudget) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    PrimaryButton("Add payment", onClick = onNavigateToManualPayment)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(onClick = onNavigateToSettings) { Text("Set up detection") }
                 }
             }
-
-            if (pendingCount > 0) {
-                item {
-                    GroupedCard(modifier = Modifier.padding(bottom = 12.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onNavigateToPendingReview() }
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Rounded.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "Pending review",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    if (pendingCount == 1) "1 payment needs a category" else "$pendingCount payments need a category",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Icon(
-                                Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
+        } else {
             item {
                 GroupedCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Today",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = formatInr(safeToday),
-                            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                    transactions.forEachIndexed { index, tx ->
+                        TransactionRow(tx)
+                        if (index < transactions.size - 1) ListDivider(startInset = 68.dp)
                     }
                 }
-                Spacer(modifier = Modifier.height(32.dp))
-            }
-
-            item {
-                Text(
-                    text = "Recent payments",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-            }
-
-            if (transactions.isEmpty()) {
-                item {
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                        Text(
-                            text = "No payments yet",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Add one with the plus button, or turn on detection in Settings.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            } else {
-                item {
-                    GroupedCard {
-                        transactions.forEachIndexed { index, tx ->
-                            TransactionRow(tx)
-                            if (index < transactions.size - 1) {
-                                // Inset past the 40dp avatar: 16 gutter + 40 + 12 gap.
-                                ListDivider(startInset = 68.dp)
-                            }
-                        }
-                    }
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DetectedDot()
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Detected automatically", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             }
         }
@@ -247,7 +274,7 @@ fun TransactionRow(tx: TransactionEntity) {
     val dateStr = SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()).format(Date(tx.dateMillis))
     val colors = MaterialTheme.colorScheme
     val isIncome = tx.isIncome
-    val amountColor = if (isIncome) colors.primary else colors.onSurface
+    val amountColor = if (isIncome) colors.tertiary else colors.onSurface
     val sign = if (isIncome) "+" else "−"
 
     Row(
@@ -294,13 +321,13 @@ fun TransactionRow(tx: TransactionEntity) {
     }
 }
 
-/** Flat initial avatar: a neutral surface step, no color. */
+/** Flat initial avatar: a rounded square one surface step above the background. */
 @Composable
 private fun InitialAvatar(initial: String) {
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
             .size(40.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {

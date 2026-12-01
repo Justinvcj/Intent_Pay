@@ -2,6 +2,9 @@ package com.intentpay.ui.onboarding
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.intentpay.ui.components.IntentPayMark
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,9 +65,18 @@ fun OnboardingScreen(onComplete: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IntentPayMark(color = MaterialTheme.colorScheme.primary, size = 24.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    "IntentPay",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             if (!onLastPage) {
                 TextButton(onClick = onComplete) {
                     Text("Skip", style = MaterialTheme.typography.bodyLarge)
@@ -103,7 +115,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         }
 
         PrimaryButton(
-            text = if (onLastPage) "Done" else "Continue",
+            text = if (onLastPage) "Finish setup" else "Continue",
             onClick = {
                 if (onLastPage) onComplete()
                 else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
@@ -140,16 +152,26 @@ private fun IntroPage(page: Int) {
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(48.dp)
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(160.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(48.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(32.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -166,7 +188,7 @@ private fun IntroPage(page: Int) {
     }
 }
 
-/** A real-looking row from the app itself, showing what the sage dot means. */
+/** A real-looking row from the app itself, showing what the accent dot means. */
 @Composable
 private fun DetectedPreview() {
     GroupedCard {
@@ -209,7 +231,7 @@ private fun PermissionsPage() {
     ) {
         Text(
             text = "Turn on detection",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(12.dp))

@@ -4,16 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Layer order matters: bowl (muted sage) underneath, stem (full sage) on top, then the dot. -->
+    <!-- Layer order matters: bowl (muted periwinkle) underneath, stem (full periwinkle) on top, then the dot. -->
     <path
-        android:fillColor="#B8D4A4"
+        android:fillColor="#A7B9FC"
         android:fillAlpha="0.65"
         android:fillType="evenOdd"
         android:pathData="M38,27 L58,27 A18,18 0 0 1 58,63 L38,63 Z M44,36 L58,36 A9,9 0 0 1 58,54 L44,54 Z" />
     <path
-        android:fillColor="#B8D4A4"
+        android:fillColor="#A7B9FC"
         android:pathData="M32,33 A6,6 0 0 1 44,33 L44,75 A6,6 0 0 1 32,75 Z" />
     <path
-        android:fillColor="#F2F2F7"
+        android:fillColor="#F6F5F2"
         android:pathData="M57,40.5 A4.5,4.5 0 1 1 57,49.5 A4.5,4.5 0 1 1 57,40.5 Z" />
 </vector>

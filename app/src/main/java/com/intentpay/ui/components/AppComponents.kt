@@ -24,31 +24,39 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Spacing scale used everywhere: 4 / 8 / 12 / 16 / 24 / 32. Corner radii: controls 12-14, cards 16. */
-private val CardShape = RoundedCornerShape(16.dp)
-private val ControlShape = RoundedCornerShape(14.dp)
+/** Spacing scale used everywhere: 4 / 8 / 12 / 16 / 24 / 32. Corner radii: controls 12, sheets 20. */
+private val ControlShape = RoundedCornerShape(12.dp)
 
 /**
- * Grouped surface: a flat step up from the background with a hairline edge.
- * No shadow, no blur, no gradient. Depth comes from the surface step only.
+ * Grouped list: rows sit directly on the background between two hairlines.
+ * No fill, no shadow, no blur, no gradient.
  */
 @Composable
 fun GroupedCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = CardShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    // Bleed to the screen edges: screens inset their content by the 16dp gutter and rows
+    // carry their own 16dp padding, so text still lines up with the titles.
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val bleed = 16.dp.roundToPx()
+                val width = constraints.maxWidth + 2 * bleed
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
+            }
     ) {
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         Column(content = content)
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -72,7 +80,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 16.dp, bottom = 8.dp)
+        modifier = modifier.padding(bottom = 8.dp)
     )
 }
 
@@ -171,7 +179,7 @@ fun AppTextField(
 }
 
 /**
- * The product's one signature detail: a small sage dot on every payment the app
+ * The product's one signature detail: a small accent dot on every payment the app
  * caught on its own. Manual entries carry no dot, so the mark always means "detected".
  */
 @Composable

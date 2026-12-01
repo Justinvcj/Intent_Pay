@@ -36,3 +36,11 @@
     public static int d(...);
     public static int v(...);
 }
+
+# ML Kit / Play Services discover their components by reflection, through a no-arg constructor
+# on each ComponentRegistrar. With AGP 9's strict keep-rule handling R8 drops those constructors,
+# which silently breaks barcode scanning in release builds.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+-keep class * implements com.google.firebase.components.ComponentRegistrar
+-keep class com.google.mlkit.common.internal.** { <init>(); }
+-keep class com.google.mlkit.vision.**.internal.** { <init>(); }

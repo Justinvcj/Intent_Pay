@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class NotificationParserTest {
@@ -40,15 +39,50 @@ class NotificationParserTest {
         assertNull(NotificationParser.parseBody("Payment sent successfully"))
     }
 
-    @Ignore("depends on C3: parse() must accept bigText")
     @Test
     fun amountOnlyInBigText() {
-        // Needs the widened parse(title, text, bigText, summary, pkg) API from C3.
+        val r = NotificationParser.parseWithExtraText(
+            title = "Payment successful",
+            text = "Tap to view details",
+            packageName = "com.google.android.apps.nbu.paisa.user",
+            bigText = "You paid ₹320 to Chai Point",
+            summaryText = null,
+            textLines = null
+        )!!
+        assertEquals(320.0, r.amount, 0.001)
+        assertEquals("GPay", r.sourceApp)
     }
 
-    @Ignore("depends on C3: parse() must accept summaryText")
     @Test
     fun amountOnlyInSummaryText() {
-        // Needs the widened parse(title, text, bigText, summary, pkg) API from C3.
+        val r = NotificationParser.parseWithExtraText(
+            title = "PhonePe",
+            text = "You sent money",
+            packageName = "com.phonepe.app",
+            bigText = null,
+            summaryText = "Paid Rs. 75 to Corner Cafe",
+            textLines = null
+        )!!
+        assertEquals(75.0, r.amount, 0.001)
+    }
+
+    @Test
+    fun amountOnlyInTextLines() {
+        val r = NotificationParser.parseWithExtraText(
+            title = "Paytm",
+            text = "2 new updates",
+            packageName = "net.one97.paytm",
+            bigText = null,
+            summaryText = null,
+            textLines = listOf("Welcome", "Paid INR 15 to Metro Card")
+        )!!
+        assertEquals(15.0, r.amount, 0.001)
+    }
+
+    @Test
+    fun noExtraTextAndNoAmountReturnsNull() {
+        assertNull(
+            NotificationParser.parseWithExtraText("Payment sent", "Done", "com.phonepe.app", null, null, null)
+        )
     }
 }

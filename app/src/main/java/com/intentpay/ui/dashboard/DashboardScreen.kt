@@ -280,7 +280,7 @@ fun TransactionRow(tx: TransactionEntity) {
                 }
             }
             Text(
-                text = "${tx.purpose ?: categoryLabel(tx.categoryName)} · $dateStr",
+                text = "${tx.purpose ?: if (isIncome) "Income" else categoryLabel(tx.categoryName)} · $dateStr",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,

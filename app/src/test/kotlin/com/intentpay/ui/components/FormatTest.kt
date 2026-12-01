@@ -6,6 +6,7 @@ import org.junit.Test
 class FormatTest {
     @Test fun capitalsBecomeTitleCase() = assertEquals("Big Basket", displayMerchant("BIG BASKET"))
     @Test fun upiHandleShowsItsNamePart() = assertEquals("Zomato", displayMerchant("zomato@ybl"))
+    @Test fun lowercaseNotificationNamesBecomeTitleCase() = assertEquals("Chai Point", displayMerchant("chai point"))
     @Test fun mixedCaseIsLeftAlone() = assertEquals("iPhone Store", displayMerchant("iPhone Store"))
     @Test fun blankIsUnknown() = assertEquals("Unknown", displayMerchant("  "))
     @Test fun nullIsUnknown() = assertEquals("Unknown", displayMerchant(null))

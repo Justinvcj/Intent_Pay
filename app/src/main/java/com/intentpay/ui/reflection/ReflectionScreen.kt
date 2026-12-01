@@ -1,5 +1,7 @@
 package com.intentpay.ui.reflection
 
+import com.intentpay.domain.models.CategoryKeys
+import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.intentpay.domain.models.Category
 import com.intentpay.ui.components.AppTextField
 import com.intentpay.ui.components.PrimaryButton
 import com.intentpay.ui.components.SecondaryButton
@@ -50,7 +51,8 @@ fun ReflectionScreen(
     onFinish: () -> Unit
 ) {
     var purpose by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(Category.UNCATEGORIZED) }
+    var selectedCategory by remember { mutableStateOf(CategoryKeys.UNCATEGORIZED) }
+    val catalog = LocalCategoryCatalog.current
 
     val isSaved by viewModel.isSaved.collectAsState()
 
@@ -129,10 +131,10 @@ fun ReflectionScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Category.values().filter { it != Category.UNCATEGORIZED }.forEach { cat ->
+                        catalog.selectable.forEach { cat ->
                             FilterChip(
-                                selected = selectedCategory == cat,
-                                onClick = { selectedCategory = cat },
+                                selected = selectedCategory == cat.key,
+                                onClick = { selectedCategory = cat.key },
                                 label = { Text(cat.displayName) },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = FilterChipDefaults.filterChipColors(

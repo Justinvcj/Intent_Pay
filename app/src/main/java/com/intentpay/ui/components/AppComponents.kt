@@ -146,7 +146,8 @@ fun AppTextField(
     label: String,
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    supportingText: String? = null
+    supportingText: String? = null,
+    isError: Boolean = false
 ) {
     OutlinedTextField(
         value = value,
@@ -154,6 +155,7 @@ fun AppTextField(
         label = { Text(label) },
         supportingText = supportingText?.let { { Text(it) } },
         singleLine = true,
+        isError = isError,
         keyboardOptions = keyboardOptions,
         shape = RoundedCornerShape(12.dp),
         textStyle = MaterialTheme.typography.bodyLarge,

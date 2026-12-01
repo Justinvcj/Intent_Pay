@@ -1,5 +1,10 @@
 package com.intentpay.ui.reflection
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.intentpay.domain.models.CategoryCatalog
+import com.intentpay.ui.components.LocalCategoryCatalog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,7 +34,9 @@ class ReflectionActivity : ComponentActivity() {
         val factory = ReflectionViewModelFactory(app.transactionRepository, app.merchantMemory, transactionId)
 
         setContent {
+            val catalog by app.categoryRepository.catalog.collectAsState(initial = CategoryCatalog.BuiltInOnly)
             IntentPayTheme {
+              CompositionLocalProvider(LocalCategoryCatalog provides catalog) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -51,6 +58,7 @@ class ReflectionActivity : ComponentActivity() {
                         }
                     )
                 }
+              }
             }
         }
     }

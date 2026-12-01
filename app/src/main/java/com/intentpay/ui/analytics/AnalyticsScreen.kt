@@ -1,5 +1,6 @@
 package com.intentpay.ui.analytics
 
+import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,6 +112,7 @@ fun CategorySpendRow(spend: CategorySpend) = CategoryBreakdownRow(spend)
 
 @Composable
 private fun CategoryBreakdownRow(spend: CategorySpend) {
+    val catalog = LocalCategoryCatalog.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -122,11 +124,11 @@ private fun CategoryBreakdownRow(spend: CategorySpend) {
             modifier = Modifier
                 .size(12.dp)
                 .clip(CircleShape)
-                .background(Color(spend.category.colorHex))
+                .background(Color(catalog.color(spend.categoryKey)))
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
-            spend.category.displayName,
+            catalog.label(spend.categoryKey),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)

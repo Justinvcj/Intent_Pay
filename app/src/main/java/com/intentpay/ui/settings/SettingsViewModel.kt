@@ -1,5 +1,9 @@
 package com.intentpay.ui.settings
 
+import com.intentpay.data.repository.CategoryRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -10,7 +14,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val repository: TransactionRepository) : ViewModel() {
+class SettingsViewModel(
+    private val repository: TransactionRepository,
+    private val categoryRepository: CategoryRepository
+) : ViewModel() {
+
+    /** How many custom categories exist, shown next to the Categories row. */
+    val customCategoryCount: StateFlow<Int> = categoryRepository.customCategories
+        .map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     
     private val _budget = MutableStateFlow<BudgetEntity?>(null)
     val budget: StateFlow<BudgetEntity?> = _budget
@@ -43,6 +56,13 @@ class SettingsViewModel(private val repository: TransactionRepository) : ViewMod
         }
     }
 
+    fun setBudgetAlerts(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = repository.getBudgetSync() ?: return@launch
+            repository.setBudgetConfig(current.copy(budgetAlertsEnabled = enabled))
+        }
+    }
+
     fun updateReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch {
             val current = repository.getBudgetSync() ?: return@launch
@@ -52,21 +72,23 @@ class SettingsViewModel(private val repository: TransactionRepository) : ViewMod
 
     suspend fun generateExportData(format: String): String {
         val txs = repository.allTransactions.first()
+        val catalog = categoryRepository.catalog.first()
         return if (format.lowercase() == "json") {
-            com.intentpay.utils.ExportManager.generateJson(txs)
+            com.intentpay.utils.ExportManager.generateJson(txs, catalog)
         } else {
-            com.intentpay.utils.ExportManager.generateCsv(txs)
+            com.intentpay.utils.ExportManager.generateCsv(txs, catalog)
         }
     }
 }
 
 class SettingsViewModelFactory(
-    private val repository: TransactionRepository
+    private val repository: TransactionRepository,
+    private val categoryRepository: CategoryRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return SettingsViewModel(repository) as T
+            return SettingsViewModel(repository, categoryRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

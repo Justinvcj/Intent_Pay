@@ -1,5 +1,7 @@
 package com.intentpay.ui.settings
 
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Category
 import android.app.TimePickerDialog
 import com.intentpay.IntentPayApplication
 import androidx.compose.material.icons.rounded.Alarm
@@ -58,9 +60,11 @@ import kotlinx.coroutines.withContext
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenCategories: () -> Unit = {}
 ) {
     val budget by viewModel.budget.collectAsState()
+    val customCategoryCount by viewModel.customCategoryCount.collectAsState()
 
     var monthlyInput by remember { mutableStateOf("") }
     var dailyInput by remember { mutableStateOf("") }
@@ -163,6 +167,24 @@ fun SettingsScreen(
                     value = reflectionInput,
                     onValueChange = { reflectionInput = it },
                     keyboardType = KeyboardType.Number
+                )
+                SettingsDivider()
+                SettingsSwitchRow(
+                    icon = Icons.Rounded.NotificationsActive,
+                    label = "Budget alerts",
+                    description = "At 50%, 80% and 100% of the monthly budget, and when the daily limit is reached",
+                    checked = budget?.budgetAlertsEnabled ?: true,
+                    onCheckedChange = viewModel::setBudgetAlerts
+                )
+            }
+
+            SettingsGroup(title = "Categories") {
+                SettingsRow(
+                    icon = Icons.Rounded.Category,
+                    label = "Custom categories",
+                    value = if (customCategoryCount == 0) "None" else customCategoryCount.toString(),
+                    trailing = { SettingsChevron() },
+                    onClick = onOpenCategories
                 )
             }
 

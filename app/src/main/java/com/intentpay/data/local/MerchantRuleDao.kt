@@ -18,6 +18,9 @@ interface MerchantRuleDao {
     @Query("UPDATE merchant_rules SET timesUsed = timesUsed + 1, lastUsedMillis = :now WHERE merchantPattern = :pattern")
     suspend fun incrementUsage(pattern: String, now: Long): Int
 
+    @Query("DELETE FROM merchant_rules WHERE categoryName = :categoryName")
+    suspend fun deleteByCategory(categoryName: String): Int
+
     @Query("SELECT * FROM merchant_rules ORDER BY timesUsed DESC")
     fun getAllRules(): Flow<List<MerchantRuleEntity>>
 }

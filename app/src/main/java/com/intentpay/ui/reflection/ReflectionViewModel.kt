@@ -1,12 +1,12 @@
 package com.intentpay.ui.reflection
 
+import com.intentpay.domain.models.CategoryKeys
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.intentpay.data.local.TransactionEntity
 import com.intentpay.data.repository.TransactionRepository
 import com.intentpay.categorization.MerchantMemory
-import com.intentpay.domain.models.Category
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,22 +31,25 @@ class ReflectionViewModel(
         }
     }
 
-    fun saveReflection(purpose: String, category: Category) {
+    /** [categoryKey] is a built-in name or a custom-category key; Uncategorized means "not chosen". */
+    fun saveReflection(purpose: String, categoryKey: String) {
         val currentTx = _transaction.value ?: return
-        
+        val chosen = categoryKey != CategoryKeys.UNCATEGORIZED
+
         viewModelScope.launch {
             repository.updateTransaction(
                 currentTx.copy(
                     purpose = purpose.trim().takeIf { it.isNotBlank() },
-                    categoryName = category.name,
-                    needsReview = false
+                    categoryName = categoryKey,
+                    // Saving without picking a category should not drop the payment out of Pending review.
+                    needsReview = if (chosen) false else !currentTx.isIncome
                 )
             )
-            
-            if (currentTx.normalizedMerchant != null) {
-                merchantMemory.learn(currentTx.normalizedMerchant, category, createdByUser = true)
+
+            if (chosen && currentTx.normalizedMerchant != null) {
+                merchantMemory.learn(currentTx.normalizedMerchant, categoryKey, createdByUser = true)
             }
-            
+
             _isSaved.value = true
         }
     }

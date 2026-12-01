@@ -1,12 +1,12 @@
 package com.intentpay.ui.pending
 
+import com.intentpay.domain.models.CategoryKeys
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.intentpay.categorization.MerchantMemory
 import com.intentpay.data.local.TransactionEntity
 import com.intentpay.data.repository.TransactionRepository
-import com.intentpay.domain.models.Category
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -20,18 +20,18 @@ class PendingReviewViewModel(
     val pendingTransactions: StateFlow<List<TransactionEntity>> = repository.getUncategorized()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun categorize(transaction: TransactionEntity, category: Category) {
+    fun categorize(transaction: TransactionEntity, categoryKey: String) {
         viewModelScope.launch {
             // Update transaction
             val updated = transaction.copy(
-                categoryName = category.name,
+                categoryName = categoryKey,
                 needsReview = false
             )
             repository.updateTransaction(updated)
             
             // Teach merchant memory
-            if (!transaction.merchant.isNullOrEmpty() && category != Category.UNCATEGORIZED) {
-                merchantMemory.learn(transaction.merchant, category, true)
+            if (!transaction.merchant.isNullOrEmpty() && categoryKey != CategoryKeys.UNCATEGORIZED) {
+                merchantMemory.learn(transaction.merchant, categoryKey, true)
             }
         }
     }

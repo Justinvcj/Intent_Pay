@@ -1,5 +1,6 @@
 package com.intentpay.ui.dashboard
 
+import com.intentpay.ui.components.LocalCategoryCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.intentpay.data.local.TransactionEntity
-import com.intentpay.domain.models.Category
 import com.intentpay.ui.components.DetectedDot
 import com.intentpay.ui.components.GroupedCard
 import com.intentpay.ui.components.ListDivider
@@ -241,13 +241,9 @@ fun DashboardScreen(
     }
 }
 
-/** Stored category names are enum constants (FOOD); show the display name (Food). */
-private fun categoryLabel(name: String): String =
-    runCatching { Category.valueOf(name).displayName }
-        .getOrElse { name.lowercase().replaceFirstChar { it.uppercase() } }
-
 @Composable
 fun TransactionRow(tx: TransactionEntity) {
+    val catalog = LocalCategoryCatalog.current
     val dateStr = SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()).format(Date(tx.dateMillis))
     val colors = MaterialTheme.colorScheme
     val isIncome = tx.isIncome
@@ -280,7 +276,7 @@ fun TransactionRow(tx: TransactionEntity) {
                 }
             }
             Text(
-                text = "${tx.purpose ?: if (isIncome) "Income" else categoryLabel(tx.categoryName)} · $dateStr",
+                text = "${tx.purpose ?: if (isIncome) "Income" else catalog.label(tx.categoryName)} · $dateStr",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,

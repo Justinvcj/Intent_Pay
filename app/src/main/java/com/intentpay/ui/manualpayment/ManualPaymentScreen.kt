@@ -1,5 +1,7 @@
 package com.intentpay.ui.manualpayment
 
+import com.intentpay.domain.models.CategoryKeys
+import com.intentpay.ui.components.LocalCategoryCatalog
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
@@ -39,7 +41,8 @@ fun ManualPaymentScreen(
     var merchantName by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var purpose by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(Category.UNCATEGORIZED) }
+    var selectedCategory by remember { mutableStateOf(CategoryKeys.UNCATEGORIZED) }
+    val catalog = LocalCategoryCatalog.current
     var showPermissionDeniedDialog by remember { mutableStateOf(false) }
     var scannedRawUri by remember { mutableStateOf<String?>(null) }
 
@@ -176,10 +179,10 @@ fun ManualPaymentScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Category.values().filter { it != Category.UNCATEGORIZED }.forEach { cat ->
+                catalog.selectable.forEach { cat ->
                     FilterChip(
-                        selected = selectedCategory == cat,
-                        onClick = { selectedCategory = cat },
+                        selected = selectedCategory == cat.key,
+                        onClick = { selectedCategory = cat.key },
                         label = { Text(cat.displayName, style = MaterialTheme.typography.bodyMedium) },
                         shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(

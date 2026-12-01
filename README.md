@@ -41,6 +41,8 @@
 - **Deterministic Expense Classifier** — Extracts transaction amounts, merchant names, and categories with local regex rules (`KeywordRuleMatcher.kt`).
 - **Behavioral Reflection Overlay** — Displays an immediate friction modal (`ReflectionActivity.kt`) on high-value purchases to prevent impulse spending.
 - **Dark-first Compose UI** — One neutral ramp plus a single sage accent, flat grouped surfaces and the Apple type scale (`ui/theme`, `ui/components/AppComponents.kt`). A small sage dot marks every payment the app caught on its own.
+- **Budget alerts** — A notification at 50%, 80% and 100% of the monthly budget and when the daily limit is reached, each once per period (`data/alerts`). Can be switched off in Settings.
+- **Custom categories** — Create, rename, recolour and delete your own categories (Settings, Custom categories). They work everywhere the built-in ones do: pickers, merchant memory, Analytics and exports.
 - **Google Sheets & CSV Export** — Supports periodic background synchronization and manual spreadsheet export via Android WorkManager.
 
 ---

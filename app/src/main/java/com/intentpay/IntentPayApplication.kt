@@ -1,5 +1,8 @@
 package com.intentpay
 
+import com.intentpay.data.alerts.BudgetAlertEngine
+import com.intentpay.data.repository.CategoryRepository
+import kotlinx.coroutines.flow.combine
 import androidx.work.Constraints
 import androidx.work.NetworkType
 import com.intentpay.data.repository.SyncWorker
@@ -27,6 +30,8 @@ class IntentPayApplication : Application() {
     lateinit var merchantMemory: MerchantMemory
     lateinit var transactionDetector: UnifiedTransactionDetector
     lateinit var dataStoreManager: com.intentpay.data.local.DataStoreManager
+    lateinit var categoryRepository: CategoryRepository
+    private lateinit var budgetAlertEngine: BudgetAlertEngine
 
     /** Application-lifetime scope for fire-and-forget startup work. */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -38,6 +43,20 @@ class IntentPayApplication : Application() {
         merchantMemory = MerchantMemory(database.merchantRuleDao())
         transactionDetector = UnifiedTransactionDetector(transactionRepository, merchantMemory)
         dataStoreManager = com.intentpay.data.local.DataStoreManager(this)
+        categoryRepository = CategoryRepository(
+            dao = database.customCategoryDao(),
+            transactionDao = database.transactionDao(),
+            ruleDao = database.merchantRuleDao(),
+            onRulesChanged = { merchantMemory.clearCache() }
+        )
+        budgetAlertEngine = BudgetAlertEngine(this, dataStoreManager)
+
+        // Budget alerts watch the data itself, so every source of payments is covered.
+        applicationScope.launch {
+            combine(transactionRepository.allTransactions, transactionRepository.budgetDetails) { transactions, budget ->
+                transactions to budget
+            }.collect { (transactions, budget) -> budgetAlertEngine.onChange(transactions, budget) }
+        }
         
         scheduleSync()
 

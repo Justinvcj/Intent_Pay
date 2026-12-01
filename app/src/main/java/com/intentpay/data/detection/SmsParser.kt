@@ -14,7 +14,7 @@ object SmsParser {
         val isIncome = isCredit && !isDebit
 
         // Amount Regex to match Rs., INR, Rs, etc followed by digits
-        val amountRegex = Regex("(?i)(?:rs\\.?|inr)\\s*([\\d,]+\\.?\\d*)")
+        val amountRegex = Regex("(?i)(?:₹|rs\\.?|inr)\\s*([\\d,]+\\.?\\d*)")
         val amountMatch = amountRegex.find(lowerMsg)
         val amountStr = amountMatch?.groupValues?.get(1)?.replace(",", "") ?: return null
         val amount = amountStr.toDoubleOrNull() ?: return null

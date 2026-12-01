@@ -23,16 +23,16 @@ fun formatInr(value: Double): String {
 }
 
 /**
- * Merchants come from SMS as capitals (BIGBASKET) or as raw UPI handles (zomato@ybl).
- * Show handles by their name part and title-case capitals or all-lowercase handles;
- * names that already carry mixed case are left exactly as stored.
+ * Merchants come from SMS as capitals (BIGBASKET), from notifications in lower case (swiggy)
+ * or as raw UPI handles (zomato@ybl). Show handles by their name part and title-case anything
+ * that is all capitals or all lower case; names that already carry mixed case are left as stored.
  */
 fun displayMerchant(raw: String?): String {
     val name = raw?.trim().orEmpty()
     if (name.isEmpty()) return "Unknown"
     val handleName = if ('@' in name) name.substringBefore('@').takeIf { it.isNotBlank() } else null
     val base = handleName ?: name
-    val needsCase = base == base.uppercase() || (handleName != null && base == base.lowercase())
+    val needsCase = base == base.uppercase() || base == base.lowercase()
     if (!needsCase) return base
     return base.lowercase().split(' ').joinToString(" ") { word ->
         word.replaceFirstChar { it.uppercase() }

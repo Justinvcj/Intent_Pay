@@ -3,10 +3,4 @@
     <style name="Theme.IntentPay" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
-
-    <style name="Theme.IntentPay.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/window_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/intentpay_logo</item>
-        <item name="postSplashScreenTheme">@style/Theme.IntentPay</item>
-    </style>
 </resources>

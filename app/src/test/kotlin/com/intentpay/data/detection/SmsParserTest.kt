@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class SmsParserTest {
@@ -60,7 +59,6 @@ class SmsParserTest {
         assertEquals(2500.0, r.amount, 0.001)
     }
 
-    @Ignore("depends on C3: SmsParser amount regex has no rupee-symbol support yet")
     @Test
     fun amountWithRupeeSymbol() {
         val r = SmsParser.parseUpiMessage("₹99 debited from A/c to SHOP")!!
@@ -80,7 +78,6 @@ class SmsParserTest {
     }
 
     // depends on C3 merchant-regex widening (currently only the first word is captured)
-    @Ignore("depends on C3 merchant-regex widening")
     @Test
     fun multiWordMerchantIsNotTruncated() {
         val r = SmsParser.parseUpiMessage("Rs.500 debited from A/c XX1234 to DOMINOS PIZZA on 01-01")!!

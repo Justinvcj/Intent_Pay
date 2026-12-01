@@ -18,26 +18,46 @@ object NotificationParser {
     fun parse(title: String, text: String, packageName: String, extras: Bundle?): ParsedNotification? {
         val primary = parse(title, text, packageName)
         if (primary != null || extras == null) return primary
-        val extra = listOfNotNull(
-            extras.getCharSequence("android.bigText")?.toString(),
-            extras.getCharSequence("android.summaryText")?.toString(),
-            extras.getCharSequenceArray("android.textLines")?.joinToString(" ") { it.toString() }
-        ).joinToString(" ")
+        return parseWithExtraText(
+            title = title,
+            text = text,
+            packageName = packageName,
+            bigText = extras.getCharSequence("android.bigText")?.toString(),
+            summaryText = extras.getCharSequence("android.summaryText")?.toString(),
+            textLines = extras.getCharSequenceArray("android.textLines")?.map { it.toString() }
+        )
+    }
+
+    /** Retries with the expanded notification text when the collapsed title and text had no amount. */
+    internal fun parseWithExtraText(
+        title: String,
+        text: String,
+        packageName: String,
+        bigText: String?,
+        summaryText: String?,
+        textLines: List<String>?
+    ): ParsedNotification? {
+        val sourceApp = sourceAppFor(packageName)
+        val primary = parseBody("$title $text", sourceApp)
+        if (primary != null) return primary
+        val extra = listOfNotNull(bigText, summaryText, textLines?.joinToString(" ")).joinToString(" ")
         if (extra.isBlank()) return null
-        return parse(title, "$text $extra", packageName)
+        return parseBody("$title $text $extra", sourceApp)
+    }
+
+    private fun sourceAppFor(packageName: String): String = when (packageName) {
+        "com.google.android.apps.nbu.paisa.user" -> "GPay"
+        "com.phonepe.app" -> "PhonePe"
+        "net.one97.paytm" -> "Paytm"
+        "in.org.npci.upiapp" -> "BHIM"
+        else -> "Unknown UPI"
     }
 
     fun parse(title: String, text: String, packageName: String): ParsedNotification? {
         val combinedText = "$title $text".lowercase()
         if (BuildConfig.DEBUG) Log.d(TAG, "Parsing notification from $packageName: $combinedText")
 
-        val sourceApp = when (packageName) {
-            "com.google.android.apps.nbu.paisa.user" -> "GPay"
-            "com.phonepe.app" -> "PhonePe"
-            "net.one97.paytm" -> "Paytm"
-            "in.org.npci.upiapp" -> "BHIM"
-            else -> "Unknown UPI"
-        }
+        val sourceApp = sourceAppFor(packageName)
 
         val parsed = parseBody(combinedText, sourceApp)
         if (parsed == null && BuildConfig.DEBUG) Log.d(TAG, "Notification is not a parseable debit/credit.")

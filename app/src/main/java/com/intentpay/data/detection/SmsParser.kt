@@ -36,6 +36,11 @@ object SmsParser {
                 merchant = paidMatch.groupValues[1]
             }
         }
+        if (merchant == null && isIncome) {
+            // Credits name the sender: "credited ... by SALARY ACME CORP", "received from RAHUL".
+            val fromMatch = Regex("(?im)\\b(?:from|by)\\s+(?:VPA\\s+)?([A-Za-z0-9@.&'\\- ]{1,64}?)(?=\\s+(?:on|at|for|via|through|using|ref)\\b|\\s+\\(|[.,;](?:\\s|$)|\\s*$)").find(messageBody)
+            merchant = fromMatch?.groupValues?.get(1)
+        }
         merchant = merchant?.trim()
             ?.replace(Regex("(?i)^vpa\\s+"), "") // banks write "to VPA name@bank"
             ?.trimEnd('.', ',', '-', ';', ' ')

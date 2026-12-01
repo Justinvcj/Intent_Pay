@@ -28,6 +28,20 @@ class SmsParserTest {
     }
 
     @Test
+    fun creditNamesTheSenderAfterBy() {
+        val r = SmsParser.parseUpiMessage("Rs.5000.00 credited to your A/c XX1234 by SALARY ACME CORP")!!
+        assertTrue(r.isIncome)
+        assertEquals("SALARY ACME CORP", r.merchant)
+    }
+
+    @Test
+    fun creditNamesTheSenderAfterFrom() {
+        val r = SmsParser.parseUpiMessage("Rs.750 received in your account from RAHUL KUMAR on 01-12-26")!!
+        assertTrue(r.isIncome)
+        assertEquals("RAHUL KUMAR", r.merchant)
+    }
+
+    @Test
     fun creditMessageIsIncome() {
         val r = SmsParser.parseUpiMessage("Rs.250 credited to your A/c XX1234")!!
         assertEquals(250.0, r.amount, 0.001)

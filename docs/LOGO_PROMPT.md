@@ -2,8 +2,13 @@
 
 Written against Apple's HIG app-icon guidance (`app-icons.md`): one simple idea, a minimal number of
 filled shapes, a plain background, no text, no baked-in effects, square unmasked layers, content centred.
-The mark currently in the app (a sage "P" on graphite) is a placeholder drawn in code
-(`res/drawable/intentpay_logo.xml`). Use this brief to replace it.
+**Status:** the mark in this brief has been drawn as vector layers and is in the app. Sources and 1024 px
+renders are in `docs/logo/` (`intentpay-icon.svg/png`, `intentpay-icon-light.svg/png`, the four layer SVGs and
+`mono.svg`). In the app it is `res/drawable/ic_launcher_foreground.xml` (colour layers),
+`ic_launcher_monochrome.xml` (themed icons), `ic_launcher_background.xml` and `ic_stat_mark.xml`
+(notifications), and the splash draws the same icon tile. In the final drawing the bowl sits underneath the
+stem as a muted sage, so the two shapes read as two layers by tone rather than by an overlap tint. The rest
+of this document is the brief it was drawn from, and the prompts remain useful for exploring alternatives.
 
 ## 1. The idea
 
@@ -80,7 +85,7 @@ illustration mode, and a fixed seed once a direction is chosen. Generate 8 to 12
 
 ## 6. Handing it to the app
 
-Replace `res/drawable/intentpay_logo.xml` (foreground), `ic_launcher_background.xml` (background) and
-`ic_stat_mark.xml` (white monochrome mark, also used as the themed-icon layer). Keep the foreground inside the
-66 dp safe zone. The in-app splash tints `intentpay_logo` with the theme accent, so it must stay a single-colour
-vector or the tint will flatten it.
+To replace the mark, edit `res/drawable/ic_launcher_foreground.xml` (colour layers),
+`ic_launcher_monochrome.xml` (single-colour themed-icon layer), `ic_launcher_background.xml` and `ic_stat_mark.xml`
+(white notification mark, no fine detail at 24 dp). Keep the foreground inside the 66 dp safe zone. The in-app
+splash draws `ic_launcher_foreground` on a graphite tile, so it follows the launcher icon automatically.

@@ -1,5 +1,6 @@
 package com.intentpay.ui.settings
 
+import com.intentpay.data.repository.MerchantRuleRepository
 import com.intentpay.data.repository.CategoryRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -16,8 +17,14 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val repository: TransactionRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val merchantRuleRepository: MerchantRuleRepository
 ) : ViewModel() {
+
+    /** How many merchant rules the app has learned, shown next to the Merchant rules row. */
+    val merchantRuleCount: StateFlow<Int> = merchantRuleRepository.rules
+        .map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     /** How many custom categories exist, shown next to the Categories row. */
     val customCategoryCount: StateFlow<Int> = categoryRepository.customCategories
@@ -83,12 +90,13 @@ class SettingsViewModel(
 
 class SettingsViewModelFactory(
     private val repository: TransactionRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val merchantRuleRepository: MerchantRuleRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return SettingsViewModel(repository, categoryRepository) as T
+            return SettingsViewModel(repository, categoryRepository, merchantRuleRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

@@ -83,7 +83,7 @@ Every payment ever recorded, grouped by month with sticky month headers, in the 
 
 ### 4.6 Settings (tab)
 - **Budget limits:** monthly budget, daily soft limit, reflection threshold (all in ₹, editable inline), a **Budget alerts** switch, and a Save button.
-- **Categories:** a row showing how many custom categories exist, opening the Categories screen (4.12).
+- **Categories:** a row showing how many custom categories exist, opening the Categories screen (4.12), and a **Merchant rules** row showing how many merchants the app has learned, opening the Merchant rules screen (4.14).
 - **Detection:** live status of SMS, notification access and accessibility ("On" or "Off"), each tapping through to the grant flow.
 - **Reminders:** the daily reminder time (default 9:00 PM) with a time picker; changing it reschedules the reminder immediately.
 - **Google Sheets sync:** a spreadsheet ID field, and Sign in with Google / Signed in / Sign out.
@@ -114,6 +114,13 @@ The fifth tab. Everything is computed on the phone from the payment list and the
 
 ### 4.12 Categories
 Reached from Settings. Lists the person's own categories (colour dot and name; tap to edit), an **Add category** button, and the built-in categories read-only. The editor is a dialog with a name field (up to 24 characters, no duplicates of built-in or existing names, case-insensitive) and ten muted colour swatches; editing also offers Delete, which asks first and says how many payments will move back to Pending review.
+
+### 4.14 Merchant rules
+Reached from Settings. The app files a payment by remembering its merchant (`MerchantMemory`); this screen lets the person see and correct what it learned. A short intro, an **Add rule** button, a **Search merchants** field and three filter chips (**All**, **Taught by you**, **Guessed**, wrapping onto a second line at large text sizes) sit above a grouped list. Each row shows the merchant, "Taught by you" or "Guessed by the app" with how many times the rule was used, and the category as a colour dot and label; rows are ordered by use, then by name. Search ignores case, spacing and punctuation.
+- **Editing:** tapping a row opens a dialog with the category chips (everything except Uncategorized) and, when the merchant has past expenses, an **Also update N past payments** switch (on by default). Saving points the rule at the new category, marks it as taught by the person, and, if the switch is on, re-files every past expense from that merchant and takes it out of Pending review. Income is never touched. A snackbar says how many payments moved.
+- **Forget:** the dialog's **Forget** action asks first, then removes the rule. Past payments keep their category; the next payment from that merchant is guessed again from the built-in hints or left in Pending review.
+- **Add rule:** a merchant name and a category. If a rule for that merchant already exists it is changed instead of replaced, so its usage history is kept. The same "also update past payments" switch applies.
+- **How it works:** rules store only the normalised merchant key, so the displayed name comes from the most recent payment with that key. A rule added by hand with no matching payment yet shows the tidied key (for example "Chaipoint") until one arrives. The listing and the re-filing rules are pure Kotlin (`MerchantRuleLogic`, unit tested); `MerchantRuleRepository` applies them to Room and clears the memory cache after every change.
 
 ### 4.11 Payment-detected dialog
 Shown by the accessibility channel over the payment app: "Payment detected", the amount and payee, a "What was this for" field, and **Later** / **Save**.
@@ -256,7 +263,7 @@ Layouts are checked at 200% text size (settings values stack under their labels;
 - **Layers:** UI (Compose screens and ViewModels) → `TransactionRepository` and `MerchantMemory` → Room DAOs. Detection channels sit beside the UI and call `UnifiedTransactionDetector`.
 - **State:** ViewModels expose `StateFlow` from Room Flows (`stateIn` with a five-second subscription timeout). ViewModels are built with small hand-written factories from the Application's singletons; there is no DI framework.
 - **Application object** (`IntentPayApplication`) owns the database, repository, merchant memory, detector and DataStore, seeds the default budget and schedules the reminder.
-- **Navigation:** Navigation Compose with five tab routes (summary, analytics, history, insights, settings) plus add payment, QR scanner and pending review; tab changes use short fades.
+- **Navigation:** Navigation Compose with five tab routes (summary, analytics, history, insights, settings) plus add payment, QR scanner, pending review, categories and merchant rules; tab changes use short fades.
 - **Threading:** Room and parsing run on `Dispatchers.IO`; receivers use `goAsync()`.
 
 ### Package map (about 5,000 lines of Kotlin in `app/src/main`)
@@ -264,7 +271,8 @@ Layouts are checked at 200% text size (settings values stack under their labels;
 |---|---|
 | `data/detection` | SMS receiver and parser, notification listener and parser, accessibility service, the unified detector |
 | `data/local` | Room entities, DAOs, database and migration, DataStore |
-| `data/repository` | `TransactionRepository`, Google Sheets service, sync worker |
+| `data/repository` | `TransactionRepository`, `CategoryRepository`, `MerchantRuleRepository`, Google Sheets service, sync worker |
+| `data/rules` | `MerchantRuleLogic` (pure: rule list with names and payment counts, search and filters, which payments to re-file) |
 | `categorization` | `MerchantMemory`, `KeywordRules`, merchant-key normaliser |
 | `data/alerts` | `BudgetAlerts` (pure policy), `BudgetAlertEngine` (watches data, posts notifications) |
 | `data/insights` | `InsightsCalculator` (pure: pace, comparisons, weekday totals, merchants, category changes, habits) |
@@ -310,8 +318,8 @@ Telephony and camera are declared optional so the app installs on tablets and Ch
 ## 14. Quality: tests, CI, how to run
 
 ### 14.1 Tests
-- **119 unit tests, none skipped:** SMS parser (amounts, rupee symbol, UPI ref, multi-word merchants, VPA handles, credit senders, HDFC, SBI and ICICI formats, one-time passwords), notification parser (including expanded text), payment-screen success tracking, keyword rules, budget alert policy, category catalog and name rules, export labels, every insight (including month and time-zone edges), merchant key normalisation, merchant memory, duplicate detection, formatting (Indian grouping, merchant display).
-- **17 on-device tests:** the payment-detected dialog (display, Save stores the purpose, Later flags for review), the QR-result handling on Add payment, the Settings save (keeps the reminder time and other fields, no lost writes), custom categories against a real database (add, rename, duplicate rejection, delete moves payments back and forgets merchants), the alert state round trip, the Categories screen, and the Insights screen against a real database. Run with `./gradlew :app:connectedDebugAndroidTest` on an emulator or phone (these are not run in CI).
+- **133 unit tests, none skipped:** SMS parser (amounts, rupee symbol, UPI ref, multi-word merchants, VPA handles, credit senders, HDFC, SBI and ICICI formats, one-time passwords), notification parser (including expanded text), payment-screen success tracking, keyword rules, budget alert policy, category catalog and name rules, export labels, every insight (including month and time-zone edges), merchant key normalisation, merchant memory, merchant rule listing, search and re-filing, duplicate detection, formatting (Indian grouping, merchant display).
+- **28 on-device tests:** the payment-detected dialog (display, Save stores the purpose, Later flags for review), the QR-result handling on Add payment, the Settings save (keeps the reminder time and other fields, no lost writes), custom categories against a real database (add, rename, duplicate rejection, delete moves payments back and forgets merchants), the alert state round trip, the Categories screen, the Insights screen against a real database, and merchant rules (re-filing past payments, validation, keeping usage history, forgetting a rule, and the screen's edit, add and forget flows). Run with `./gradlew :app:connectedDebugAndroidTest` on an emulator or phone (these are not run in CI).
 - The emulator camera cannot decode a real QR image, and the OS does not allow a test to post a notification as another app, so those two paths are covered through their parsers and result handlers rather than end to end.
 
 ### 14.2 CI
@@ -347,12 +355,13 @@ What remains, in rough order of importance:
 5. **Reminder flags:** the three-day re-prompt and weekly report settings exist in the data but nothing acts on them. **Budget alerts** are local notifications only, fire when the app process runs (it does for any new payment), and use the same month and day boundaries as Summary.
 6. **Not in the app yet:** weekly or monthly reports, template-driven export, "snooze" or "not a transaction" actions, a biometric lock, multiple accounts or currencies.
 7. **Distribution:** SMS and accessibility permissions are restricted by Google Play, so the realistic route today is sideloading.
+8. **Merchant rules:** a rule stores only the normalised key, so a rule added by hand shows a tidied key as its name until a payment from that merchant arrives; two spellings that normalise to the same key are one rule.
 
 ---
 
 ## 17. What could come next
 
-In rough priority: let people review and edit learned merchant rules; the three-day re-prompt; creating a category straight from a category picker; a "not a transaction" action; a real-device test pass for the live channels; and a decision on how to distribute the app.
+In rough priority: the three-day re-prompt; creating a category straight from a category picker; a "not a transaction" action; a real-device test pass for the live channels; and a decision on how to distribute the app.
 
 ---
 

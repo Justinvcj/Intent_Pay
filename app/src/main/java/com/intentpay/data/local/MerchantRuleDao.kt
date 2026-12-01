@@ -18,6 +18,13 @@ interface MerchantRuleDao {
     @Query("UPDATE merchant_rules SET timesUsed = timesUsed + 1, lastUsedMillis = :now WHERE merchantPattern = :pattern")
     suspend fun incrementUsage(pattern: String, now: Long): Int
 
+    /** Re-points a rule and marks it as taught by the person (they edited it). */
+    @Query("UPDATE merchant_rules SET categoryName = :categoryName, createdByUser = 1, lastUsedMillis = :now WHERE merchantPattern = :pattern")
+    suspend fun setCategory(pattern: String, categoryName: String, now: Long): Int
+
+    @Query("DELETE FROM merchant_rules WHERE merchantPattern = :pattern")
+    suspend fun deleteByPattern(pattern: String): Int
+
     @Query("DELETE FROM merchant_rules WHERE categoryName = :categoryName")
     suspend fun deleteByCategory(categoryName: String): Int
 

@@ -126,7 +126,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // Google Sign-In & Auth
-    implementation("com.google.android.gms:play-services-auth:21.0.0")
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     
     // Google API Client & Sheets API
     implementation("com.google.api-client:google-api-client-android:2.2.0") {

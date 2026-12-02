@@ -129,7 +129,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.0.0")
     
     // Google API Client & Sheets API
-    implementation("com.google.api-client:google-api-client-android:2.2.0") {
+    implementation("com.google.api-client:google-api-client-android:2.9.2") {
         exclude(group = "org.apache.httpcomponents")
     }
     implementation("com.google.apis:google-api-services-sheets:v4-rev20230815-2.0.0") {

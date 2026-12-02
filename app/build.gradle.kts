@@ -138,7 +138,7 @@ dependencies {
     implementation("com.google.auth:google-auth-library-oauth2-http:1.19.0")
     
     // Preferences DataStore
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
     
     // Gson
     implementation("com.google.code.gson:gson:2.15.0")
